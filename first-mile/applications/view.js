@@ -1,7 +1,24 @@
 'use strict';
 const el = id => document.getElementById(id);
 const put = (id, text) => { el(id).textContent = text; };
-const session = applications.session();
+const session = workshopScenario();
+put('workshop', session.workshop);
+for (const band of ['outer', 'center']) {
+  const title = band === 'outer' ? 'Outer area' : 'City center';
+  el('band').add(new Option(title + ' · ' + session.trips[band] + ' test units', band));
+}
+el('band').value = 'outer';
+el('band').onchange = () => {
+  const fare = session.trips[el('band').value];
+  put('trip', el('band').selectedOptions[0].text.split(' · ')[0] + ' round trip · 100 test units · ' + fare + ' for travel before the 10:00 workshop · 80 for work · ' +
+    (20 - fare) + ' unused until close. All fares are fictional.');
+};
+el('band').onchange();
+
+function ledger(state) {
+  el('ledger').hidden = false;
+  for (const [id, amount] of Object.entries(state.balances)) put(id, amount);
+}
 let policy;
 for (const [key, title] of Object.entries(applications.events)) el('event').add(new Option(title, key));
 applications.plans.forEach((text, index) => {
@@ -26,8 +43,10 @@ el('prefer').onchange = () => {
   el('events').hidden = el('event').disabled = !el('prefer').checked;
 };
 el('fund').onclick = () => {
-  const draft = session.fund('sponsor', el('prefer').checked, el('event').value, el('mode').value);
-  put('policy', 'Funded · ' + (draft.event ? applications.events[draft.event] : 'Participation preference off'));
+  const draft = session.fund('sponsor', el('prefer').checked, el('event').value, el('mode').value, el('band').value);
+  el('band').disabled = true;
+  ledger(session.snapshot());
+  put('policy', 'Funded · ' + modes[draft.mode] + ' · ' + (draft.event ? applications.events[draft.event] : 'Participation preference off'));
   el('mode').disabled = el('prefer').disabled = el('event').disabled = true;
   el('fund').hidden = true;
   el('publish').hidden = false;
@@ -97,6 +116,7 @@ function showVotes(state) {
     return role + ' · ' + (!vote ? 'pending' : vote === 'disagree' ? 'disagrees' : 'Student ' + vote);
   }).join(' / '));
   const controls = el('votes');
+  controls.classList.toggle('disputed', state.disputed);
   controls.replaceChildren();
   function action(text, run) {
     const button = document.createElement('button');
@@ -126,8 +146,40 @@ function finish(choice) {
   el('shared').hidden = true;
   put('outcome', 'Selection confirmed');
   put('summary', 'Selected · Student ' + choice.selected + ' · ' + choice.pay + ' test units');
-  put('receipt', 'Recorded in this tab only. No offer, message or payment sent.');
+  put('receipt', (policy.mode === 'shared' ? 'Organizer and sponsor approved ' : 'Organizer approved ') +
+    'Student ' + choice.selected + '. Simulated payments only.');
+  el('ranking').hidden = true;
+  el('payment').hidden = el('activity').hidden = false;
+  payment(session.snapshot(), false);
   el('confirm').hidden = true;
   el('outcome').focus();
 }
 el('reset').onclick = () => location.reload();
+
+function payment(state, focus = true) {
+  const { balances, recipient, phase, history, time, approvedBy } = state;
+  const titles = {
+    committed: 'Verify enrollment', enrolled: 'Travel paid before attendance',
+    pending: 'Project pending review', approved: 'Approved by ' + approvedBy,
+    confirmed: 'Project payment confirmed', unused: 'Left before delivery',
+    settled: 'Workshop settled', refunded: 'Workshop closed',
+  };
+  ledger(state);
+  put('clock', time + ' · ' + recipient);
+  put('stage', titles[phase]);
+  const summary = recipient + ' received ' + balances.paid + ' test units. ' +
+    (balances.refunded ? balances.refunded + ' returned to the sponsor.' :
+      balances.refundable ? balances.refundable + ' available to refund.' :
+      balances.reserved ? '80 reserved. Jo reviews before day 3 at 17:00. Mina takes over then.' :
+      'The learner keeps the fare even if they withdraw.');
+  put('paymentStatus', summary);
+  el('history').replaceChildren(...history.reverse().map(row => {
+    const item = document.createElement('li');
+    const meta = document.createElement('strong');
+    meta.textContent = firstMile.time(row.hour) + ' · ' + row.actor;
+    item.append(meta, row.note);
+    return item;
+  }));
+  renderGrantActions(el('choices'), state.requests, event => payment(session.act(event)), true);
+  if (focus) el('stage').focus();
+}

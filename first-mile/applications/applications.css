@@ -11,5 +11,12 @@ fieldset { border: 0; min-width: 0; padding: 0 }
 #cards article { margin-top: 0; padding: var(--l) }
 #cards strong { display: inline-block; color: var(--ink); background: var(--tint); padding: .25rem var(--s); margin-top: var(--s); border-radius: var(--s) }
 @media (max-width: 48rem) { .step { order: 0 } }
-#votes button:not(:first-child), #votes button:only-child { background: transparent; color: var(--sheet); margin-top: var(--s) }
+#votes.disputed button, #votes button:not(:first-child), #votes button:only-child { background: transparent; color: var(--sheet); margin-top: var(--s) }
 .step select:disabled { opacity: 1; background: var(--tint) }
+.budget { margin-bottom: var(--l); border-left: .4rem solid var(--ink) }
+#ledger:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--s); margin-top: var(--m) }
+#ledger div { display: block; margin: 0; padding: var(--s); border-radius: var(--s); background: var(--tint) }
+#ledger dd { font-size: 1.5rem }
+#payment, #activity { border-top: 1px solid var(--line); margin-top: var(--l); padding-top: var(--l) }
+#choices button, #choices label { margin: 0 }
+#choices button:not(:first-child), #choices button:disabled { background: transparent; color: var(--sheet) }
