@@ -1,0 +1,13 @@
+h1 { font-size: clamp(2rem, 5vw, 3.5rem) }
+.status, .step button, #reviewed, fieldset { margin-top: var(--l) }
+.step .role, #policy { font-weight: 700; color: var(--accent); margin: 0 0 var(--s) }
+#policy:not(:empty) { color: var(--ink); margin-top: var(--m) }
+label:not([hidden]) { display: block; cursor: pointer; margin: var(--m) 0; font-weight: 600 }
+input { width: 1.2rem; height: 1.2rem; vertical-align: middle; accent-color: var(--accent) }
+select { width: 100%; font: inherit; margin-top: var(--s); padding: .65rem; color: var(--ink); background: var(--sheet); border-radius: var(--s) }
+.step button { width: 100%; color: var(--ink); background: var(--accent) }
+fieldset { border: 0; min-width: 0; padding: 0 }
+#cards { display: grid; gap: var(--m); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); margin-top: var(--m) }
+#cards article { margin-top: 0; padding: var(--l) }
+#cards strong { display: inline-block; color: var(--ink); background: var(--tint); padding: .25rem var(--s); margin-top: var(--s); border-radius: var(--s) }
+@media (max-width: 48rem) { .step { order: 0 } }
