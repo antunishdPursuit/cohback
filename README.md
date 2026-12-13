@@ -8,16 +8,24 @@ open first-mile/index.html
 
 ## Paid project applications
 
-Open [the applications demo](first-mile/applications/index.html) in a separate
-tab. The sponsor can publish the default policy or choose a related event.
-Publish locks the rules in this tab before the guided beginner application
-and review. Choose a short plan, indicate availability and review the cards.
-Confirm the recommendation to record a local choice. Restart for a new run.
+Open [paid applications](first-mile/applications/index.html). The sponsor
+proposes a mode and an optional event preference before funding. The organizer
+publishes those fixed terms before applications appear. Pick a beginner plan,
+set availability and review as organizer. Restart to change the published rules.
+
+- **Organizer decides** is the default. The sponsor sees the result without a
+  vote. Only the organizer confirms the top recommendation.
+- **Shared decision** requires separate organizer and sponsor approvals of
+  the same nominee, in either order. Switch roles with **Act as**. Disagreement
+  pauses the decision. Revisiting clears both votes. Choose the plan with a test
+  to try switching between A and B, who then tie for first. The next eligible
+  waitlist candidate updates when the nominee changes.
 
 The single opening pays 80 test units. Availability by Friday is required.
 The fixture reviewer awards one point each for a build step and a specific
 test case. Verified participation in the chosen event breaks ties within a
-tier only. Remaining ties use the fixed sample order A–G.
+tier only. Remaining ties use the fixed sample order A–G for the initial
+recommendation. A shared nomination can change only within that leading tie.
 
 With the first plan and availability checked, A leads. The next eligible
 student is B by default, C for the forms workshop and D for the testing lab.
@@ -48,6 +56,21 @@ December 13, 2026 UTC. Enter a budget in the displayed currency. The planner
 clears the amount when the currency changes and calculates in integer minor
 units. Each route links to its source. Verify actual travel dates, routes,
 transfers and card fees separately. No live quotes, exchange rates or payouts.
+
+Choose **Direct fare bands** to compare two known, independent return routes.
+Both directions must use the same adult fare. Select **Transfer or missing fare**
+to stop the calculation if the journey is unsupported. No stop pairs are inferred.
+
+- Lisbon compares one [Metro ticket](https://www.metrolisboa.pt/en/buy/) each
+  way with the selected [CP urban train band](https://www.cp.pt/info/documents/d/cp/precos-comboios-urbanos-lisboa-1)
+  in EUR. [Network coverage](https://go.tmlmobilidade.pt/hub/docs/coverage)
+  does not establish prices. Four CP zones cost EUR 5.10 return.
+- Buenos Aires compares two Subte rides in the first 20 monthly journeys
+  with two direct rail rides in a chosen section. Select the actual
+  [SUBE registration rate](https://www.argentina.gob.ar/redsube/tarifas-de-transporte-publico-amba)
+  in ARS. Section 3 costs ARS 1,580 registered or 3,160 unregistered return.
+  [BA Data](https://data.buenosaires.gob.ar/es_AR/dataset/subte-gtfs) reports
+  suspended API and GTFS datasets. Use the dated comparison for other cities.
 
 Run `node --test first-mile/planner/fares.test.cjs` to check allocations,
 rounding, minimums, invalid input and the four pairs of fares.
@@ -90,9 +113,17 @@ a time range across the cutoff, a different payee or a changed amount.
 Reviewers attest completion. The script cannot inspect the work or authenticate
 browser actions. The browser does not call the validator.
 
-Run `../run test` from this Mac checkout for all 44 checks, including the
+Run `../run test` from this Mac checkout for all 52 checks, including the
 original 14 vesting checks. For a fresh offline rebuild of the local commit,
 run `../verify-offline`. Both use the private project tools outside Git.
+
+Five additional browser checks run with `node --test first-mile/checks/browser.cjs`
+when Playwright 1.62.1 is available to Node and Chrome is installed on this Mac.
+They use a temporary, offline browser profile.
+
+The Aiken example cannot authenticate the roles above. It checks a synthetic
+single-input payout, amount, payee, signer window and fee balance. It does
+not cap fees or enforce uniqueness across multiple funded outputs.
 
 Before preprod, implement funding, access and refund transactions, connect
 authenticated test signers and verify the full lifecycle on a local devnet.
