@@ -19,32 +19,42 @@
     <section class="sheet" aria-labelledby="brief">
       <h2 id="brief">Build a signup form</h2>
       <p class="status">One opening · 80 test units · No bidding</p>
-      <p>Deliver a working signup form and one passing test by Friday. Beginners welcome. Everyone gets the same rate.</p>
-      <article><h3>How the sponsor chooses</h3>
+      <p>Deliver a working signup form and one passing test by Friday. Beginners welcome. Pay is fixed for whoever is selected.</p>
+      <article><h3>How applications are ranked</h3>
       <p>Only students available by Friday qualify. Every plan gets one point for a concrete build step and one for a specific test case.</p>
       <p>Two points means strong fit, one means partial fit and zero means starter. Higher fit always comes first.</p>
-      <p>When enabled, verified participation breaks ties within a tier. Remaining ties follow the fixed demo order A–G.</p></article>
+      <p>When enabled, verified participation breaks ties within a tier. Ties use the fixed demo order A–G. In shared mode either reviewer may propose another student tied for first.</p></article>
       <p id="policy" role="status"></p>
     </section>
     <div class="step">
       <section id="setup" aria-labelledby="preferences">
         <p class="role">Sponsor</p><h2 id="preferences">Selection preferences</h2>
+        <label>Decision mode<select id="mode" autocomplete="off">
+          <option value="organizer">Organizer decides</option><option value="shared">Shared decision</option>
+        </select></label>
+        <p id="rules" role="status"></p>
         <label class="toggle"><input id="prefer" type="checkbox" autocomplete="off"> Prioritize students who attended a related event</label>
         <label id="events" hidden>Related event<select id="event" disabled></select></label>
         <p>Organizer-verified check-in or equivalent remote participation counts once. RSVP, self-report and unfinished check-in give no priority. Attendance is optional.</p>
         <button id="fund">Sponsor · Fund 80 test units</button>
         <button id="publish" hidden>Organizer · Publish and lock</button>
-        <p>The organizer verifies, ranks and confirms. The sponsor sees the result and has no vote.</p>
+        <p>Funding fixes the proposal. The organizer publishes it before review. Restart to change the rules.</p>
       </section>
       <section id="apply" hidden aria-labelledby="student">
         <p class="role">Student B · Beginner example</p><h2 id="student" tabindex="-1">Apply for the project</h2>
+        <p>To try a top-tier tie, choose the plan that includes a test.</p>
         <fieldset><legend>Choose a short plan</legend><div id="plans"></div></fieldset>
         <label class="toggle"><input type="checkbox" id="available" checked autocomplete="off"> I can deliver by Friday</label>
         <button id="review">Organizer · Verify and review applications</button>
       </section>
       <section id="decision" hidden aria-labelledby="outcome">
-        <p class="role">Organizer</p><h2 id="outcome" tabindex="-1">Review the ranking</h2>
+        <p class="role" id="decider">Organizer</p><h2 id="outcome" tabindex="-1">Review the ranking</h2>
         <p id="summary"></p><p id="waitlist"></p>
+        <div id="shared" hidden>
+          <p id="ballots"></p>
+          <label>Act as<select id="actor"><option value="organizer">Organizer</option><option value="sponsor">Sponsor</option></select></label>
+          <div id="votes"></div>
+        </div>
         <button id="confirm">Confirm selection</button>
         <p id="receipt" role="status">No selection yet. Check the reasons below before confirming.</p>
       </section>

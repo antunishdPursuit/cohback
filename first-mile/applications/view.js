@@ -15,21 +15,27 @@ applications.plans.forEach((text, index) => {
   el('plans').append(label);
 });
 
+const modes = { organizer: 'Organizer decides', shared: 'Shared decision' };
+el('mode').value = 'organizer';
+el('mode').onchange = () => put('rules', el('mode').value === 'shared'
+  ? 'Organizer and sponsor each have one equal vote. Both must approve the same nominee. Disagreement pauses selection.'
+  : 'The organizer verifies, ranks and confirms. The sponsor funds and sees the result without a vote.');
+el('mode').onchange();
 el('prefer').checked = false;
 el('prefer').onchange = () => {
   el('events').hidden = el('event').disabled = !el('prefer').checked;
 };
 el('fund').onclick = () => {
-  const draft = session.fund('sponsor', el('prefer').checked, el('event').value);
+  const draft = session.fund('sponsor', el('prefer').checked, el('event').value, el('mode').value);
   put('policy', 'Funded · ' + (draft.event ? applications.events[draft.event] : 'Participation preference off'));
-  el('prefer').disabled = el('event').disabled = true;
+  el('mode').disabled = el('prefer').disabled = el('event').disabled = true;
   el('fund').hidden = true;
   el('publish').hidden = false;
   el('publish').focus();
 };
 el('publish').onclick = () => {
   policy = session.publish('organizer');
-  put('policy', 'Locked · ' + (policy.event ? applications.events[policy.event] : 'Participation preference off'));
+  put('policy', 'Locked · ' + modes[policy.mode] + ' · ' + (policy.event ? applications.events[policy.event] : 'Participation preference off'));
   el('prefer').disabled = el('event').disabled = el('publish').disabled = true;
   el('setup').hidden = true;
   el('apply').hidden = false;
@@ -71,14 +77,57 @@ el('review').onclick = () => {
   el('cards').replaceChildren(...rows.map(card));
   el('apply').hidden = true;
   el('reviewed').hidden = el('decision').hidden = false;
+  if (policy.mode === 'shared') {
+    el('confirm').hidden = true;
+    el('shared').hidden = false;
+    put('decider', 'Shared decision · Simulated roles');
+    el('actor').onchange = () => showVotes(session.sharedStatus());
+    showVotes(session.sharedStatus());
+  }
   el('outcome').focus();
 };
-el('confirm').onclick = () => {
-  const choice = session.confirm('organizer', el('confirm').value);
+
+function showVotes(state) {
+  const actor = el('actor').value;
+  put('outcome', state.disputed ? 'Disagreement pending' : 'Awaiting approval');
+  put('summary', 'Nominee · Student ' + state.nominee + ' · ' + policy.pay + ' test units');
+  put('waitlist', 'Next on waitlist · Student ' + state.waitlist);
+  put('ballots', ['organizer', 'sponsor'].map(role => {
+    const vote = state.votes[role];
+    return role + ' · ' + (!vote ? 'pending' : vote === 'disagree' ? 'disagrees' : 'Student ' + vote);
+  }).join(' / '));
+  const controls = el('votes');
+  controls.replaceChildren();
+  function action(text, run) {
+    const button = document.createElement('button');
+    button.textContent = text;
+    button.onclick = () => {
+      const result = run();
+      if (result.selected) return finish(result);
+      showVotes(result);
+      el('outcome').focus();
+    };
+    controls.append(button);
+  }
+  if (!state.disputed && state.pending.includes(actor)) {
+    action('Approve Student ' + state.nominee, () => session.confirm(actor, state.nominee));
+    action('Disagree', () => session.confirm(actor, 'disagree'));
+  }
+  for (const id of state.candidates) {
+    if (!state.disputed && id === state.nominee) continue;
+    action('Revisit Student ' + id + ' and clear votes', () => session.revisit(actor, id));
+  }
+  put('receipt', state.disputed ? 'Selection paused. Revisit a nominee to clear both votes.'
+    : 'Still needed · ' + state.pending.join(' and ') + '. Switch roles to record each decision.');
+}
+
+el('confirm').onclick = () => finish(session.confirm('organizer', el('confirm').value));
+function finish(choice) {
+  el('shared').hidden = true;
   put('outcome', 'Selection confirmed');
   put('summary', 'Selected · Student ' + choice.selected + ' · ' + choice.pay + ' test units');
   put('receipt', 'Recorded in this tab only. No offer, message or payment sent.');
   el('confirm').hidden = true;
   el('outcome').focus();
-};
+}
 el('reset').onclick = () => location.reload();

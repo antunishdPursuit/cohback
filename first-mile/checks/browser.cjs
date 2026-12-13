@@ -59,3 +59,54 @@ test('editing a venue keeps fare links and the allocation live region stable', a
   assert.equal(changes, 0);
   assert.match(await p.textContent('#workshop'), /Workshop hall/);
 });
+
+test('organizer mode is the keyboard default and cannot be changed after funding', async t => {
+  const p = await openDemo(t, 'applications');
+  assert.equal(await p.inputValue('#mode'), 'organizer');
+  assert(!await p.isChecked('#prefer'));
+  await p.focus('#fund');
+  await p.keyboard.press('Enter');
+  assert(await p.isDisabled('#mode'));
+  await p.keyboard.press('Enter');
+  assert(await p.isVisible('#apply'));
+  await p.focus('#review');
+  await p.keyboard.press('Enter');
+  assert(await p.isHidden('#shared'));
+  assert.match(await p.textContent('#waitlist'), /Student B/);
+  await p.keyboard.press('Tab');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.textContent('#outcome'), 'Selection confirmed');
+});
+
+test('shared mode pauses on dissent, clears votes on change and accepts both approval orders', async t => {
+  const p = await openDemo(t, 'applications');
+  await p.setViewportSize({ width: 375, height: 812 });
+  for (const first of ['sponsor', 'organizer']) {
+    const other = first === 'sponsor' ? 'organizer' : 'sponsor';
+    await p.selectOption('#mode', 'shared');
+    await p.check('#prefer');
+    await p.click('#fund');
+    await p.click('#publish');
+    await p.check('[name=plan][value="1"]');
+    await p.click('#review');
+    assert(await p.isHidden('#confirm'));
+    const click = name => p.getByRole('button', { name }).click();
+    await p.selectOption('#actor', first);
+    await click('Approve Student A');
+    assert.equal(await p.getByRole('button', { name: 'Approve Student A' }).count(), 0);
+    await p.selectOption('#actor', other);
+    await click('Disagree');
+    assert.equal(await p.textContent('#outcome'), 'Disagreement pending');
+    await click('Revisit Student B');
+    assert.match(await p.textContent('#ballots'), /organizer · pending .* sponsor · pending/);
+    assert.match(await p.textContent('#waitlist'), /Student A/);
+    await p.selectOption('#actor', first);
+    await click('Approve Student B');
+    assert.match(await p.textContent('#receipt'), new RegExp('Still needed · ' + other));
+    await p.selectOption('#actor', other);
+    await click('Approve Student B');
+    assert.match(await p.textContent('#summary'), /Selected · Student B · 80/);
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await Promise.all([p.waitForEvent('load'), p.click('#reset')]);
+  }
+});

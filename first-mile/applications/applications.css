@@ -11,3 +11,5 @@ fieldset { border: 0; min-width: 0; padding: 0 }
 #cards article { margin-top: 0; padding: var(--l) }
 #cards strong { display: inline-block; color: var(--ink); background: var(--tint); padding: .25rem var(--s); margin-top: var(--s); border-radius: var(--s) }
 @media (max-width: 48rem) { .step { order: 0 } }
+#votes button:not(:first-child), #votes button:only-child { background: transparent; color: var(--sheet); margin-top: var(--s) }
+.step select:disabled { opacity: 1; background: var(--tint) }
