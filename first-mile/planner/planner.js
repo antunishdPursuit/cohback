@@ -36,17 +36,27 @@ function showRates(city, fare, local) {
     : 'Fictional round trips for every city. Switch to published local fares for dated estimates and sources.');
 }
 
+function coverageMessage(p, fare) {
+  if (p.shortfall) return 'The outer minimum needs ' + money(p.shortfall, fare.currency) + ' more. No trips allocated.';
+  if (p.outer || p.center) return p.outer ? '' : 'No outer riders included.';
+  if (p.left >= fare.outer) return 'The selected center trip exceeds the budget. An outer area trip is affordable.';
+  if (p.left >= fare.center) return 'The selected outer trip exceeds the budget. A city center trip is affordable.';
+  return 'Budget below one complete round trip.';
+}
+
 let currency;
-function update() {
+function update(event) {
   const city = rates[el('city').value];
+  const field = event?.target.id;
+  put('workshop', [city.city, el('venue').value.trim(), el('date').value].filter(Boolean).join(' · '));
+  if (field === 'venue' || field === 'date') return;
   const fare = quote(el('city').value, el('mode').value);
   if (currency !== fare.currency) el('budget').value = fare.currency === 'test units' ? '100' : '';
   currency = fare.currency;
   put('currency', 'Sponsor budget (' + currency + ')');
-  put('workshop', [city.city, el('venue').value.trim(), el('date').value].filter(Boolean).join(' · '));
   const strategy = document.querySelector('input[name=allocation]:checked').value;
   el('minimumLabel').hidden = strategy !== 'mixed';
-  showRates(city, fare, el('mode').value === 'local');
+  if (!event || field === 'city' || field === 'mode') showRates(city, fare, el('mode').value === 'local');
   if (!el('budget').value.trim() && currency !== 'test units') {
     el('details').hidden = true;
     put('count', 'Enter a budget');
@@ -62,8 +72,7 @@ function update() {
     put('cost', money(p.cost, currency));
     put('left', money(p.left, currency));
     el('details').hidden = false;
-    put('message', p.shortfall ? 'The outer minimum needs ' + money(p.shortfall, currency) + ' more. No trips allocated.'
-      : !count ? 'Budget below one complete round trip.' : !p.outer ? 'No outer riders included.' : '');
+    put('message', coverageMessage(p, fare));
   } catch (error) {
     el('details').hidden = true;
     put('count', 'Check inputs');
