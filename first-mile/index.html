@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>First Mile · Cohback grant demo</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="grant.js"></script>
+<script defer src="view.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<strong class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><path d="M3 25V13Q3 4 12 4H27M12 25V20Q12 13 19 13H27" fill="none" stroke="currentColor" stroke-width="5"/></svg>Cohback</strong>
+<span>Offline simulation · Fictional data</span>
+</div></header>
+<main class="wrap">
+<noscript>Enable local JavaScript to run this simulation.</noscript>
+<div class="title">
+  <div><h1>First Mile</h1><p>One learner, two payments. All amounts are test units.</p></div>
+  <button id="reset" class="quiet" type="button">Restart demo</button>
+</div>
+<div class="grid">
+<section class="sheet" aria-labelledby="shared">
+  <div class="row"><h2 id="shared">Shared grant status</h2><strong id="clock"></strong></div>
+  <p id="person">Learner A · Fictional participant</p>
+  <article><div class="row"><h3>Access grant</h3><strong class="amount">20</strong></div>
+  <span class="status" id="access"></span>
+  <p>The operator pays at enrollment, before the first travel expense on day 1 at 10:00. The learner keeps this payment even if they leave.</p></article>
+  <article><div class="row"><h3>Project payment</h3><strong class="amount">80</strong></div>
+  <span class="status" id="project"></span>
+  <p>Deliver a working signup form and one passing test. Jo reviews before day 3 at 17:00. From that moment, Mina, the program reviewer, takes over.</p>
+  <p id="review"></p></article>
+  <div class="account">
+    <div class="row"><h3>Sponsor funding</h3><strong id="total"></strong></div>
+    <dl>
+      <div><dt>Paid to learner</dt><dd id="paid"></dd></div>
+      <div><dt>Committed, awaiting action</dt><dd id="committed"></dd></div>
+      <div><dt>Earned, reserved</dt><dd id="reserved"></dd></div>
+      <div><dt>Unallocated, refundable</dt><dd id="refundable"></dd></div>
+      <div><dt>Returned to sponsor</dt><dd id="refunded"></dd></div>
+    </dl>
+  </div>
+</section>
+<div>
+  <section class="step" aria-labelledby="step-title">
+    <div id="feedback" role="status" aria-atomic="true">
+      <p id="role"></p><h2 id="step-title" tabindex="-1"></h2><p id="hint"></p>
+    </div>
+    <div id="choices"></div>
+  </section>
+  <section class="history" aria-labelledby="activity">
+    <h2 id="activity">Activity</h2>
+    <p id="empty">Each step updates this shared view. Restart to try another path.</p>
+    <ol id="log" reversed></ol>
+  </section>
+</div>
+</div>
+<footer>Local session only. No real transfers, wallets or saved records. The demo clock advances only when you take a step.</footer>
+</main>
+</body>
+</html>

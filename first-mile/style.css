@@ -1,0 +1,50 @@
+:root {
+  --ink: #142f2b; --muted: #49605c; --paper: #f4f5ef; --sheet: #fff;
+  --line: #d6dfd7; --tint: #e7f3ee; --accent: #ccf486; --focus: #bb5400;
+  --s: .5rem; --m: 1rem; --l: 1.5rem; --xl: 2rem; --radius: 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--ink); background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, dl, dd, ol { margin: 0 }
+.wrap { width: min(68rem, 92%); margin: auto }
+.top, .row, .title, .brand, dl div { display: flex; align-items: center; justify-content: space-between; gap: var(--s); flex-wrap: wrap }
+header { border-bottom: 1px solid var(--line) }
+.top { padding: var(--m) 0; font-size: .9rem }
+.brand { font-size: 1.3rem; letter-spacing: -.04em }
+.title { margin: var(--xl) 0 }
+h1 { font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1.1; letter-spacing: -.06em }
+h2 { font-size: 1.35rem; letter-spacing: -.03em }
+h3 { font-size: 1.08rem }
+p, footer { color: var(--muted); margin-top: var(--s) }
+.grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--l); align-items: start }
+.sheet, .step, .history { padding: clamp(1rem, 3vw, 2rem); border-radius: var(--radius) }
+.sheet { background: var(--sheet); border: 1px solid var(--line) }
+article, .account { border-top: 1px solid var(--line); margin-top: var(--l); padding-top: var(--m) }
+.amount { font-size: 1.9rem; letter-spacing: -.04em }
+.status { display: inline-block; background: var(--tint); padding: .2rem var(--s); border-radius: .4rem; font-weight: 650; font-size: .9rem }
+#review { font-weight: 650; color: var(--ink) }
+#review:empty { display: none }
+dl div { margin-top: var(--s); font-size: .95rem }
+dd { font-weight: 700 }
+.step { background: var(--ink); color: var(--sheet) }
+.step p { color: var(--paper) }
+.step h2 { font-size: 1.7rem; line-height: 1.2 }
+#role { color: var(--accent); margin: 0 0 var(--s); font-weight: 650 }
+#choices:not(:empty) { display: grid; gap: var(--s); margin-top: var(--l) }
+button { border: 1px solid currentColor; border-radius: var(--s); padding: .75rem var(--m); font: inherit; font-weight: 650; color: inherit; background: transparent; cursor: pointer }
+#choices button:first-child { background: var(--accent); color: var(--ink); border-color: var(--accent) }
+button:hover { text-decoration: underline; text-underline-offset: .2em }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+.step :focus-visible { outline-color: var(--accent) }
+ol { padding: 0; list-style: none }
+li { padding: var(--m) 0; border-bottom: 1px solid var(--line) }
+li strong { display: block; color: var(--muted); font-size: .9rem; margin-bottom: .25rem }
+footer { padding: var(--l) 0; font-size: .9rem }
+@media (max-width: 48rem) {
+  .grid { display: flex; flex-direction: column; align-items: stretch; gap: var(--m) }
+  .grid > div { display: contents }
+  .step { order: -1 }
+  .title { margin: var(--m) 0 }
+}

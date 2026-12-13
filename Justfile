@@ -27,7 +27,7 @@ build: build-on-chain
 # each component's tests in role order. A fullstack `protocol` component is the
 # blueprint producer, so it builds and tests first.
 test: build-on-chain test-on-chain
-    @node --test simulation/cli.test.mjs
+    @node --test simulation/cli.test.mjs first-mile/grant.test.cjs
     @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
 
 clean:
