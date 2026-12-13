@@ -38,13 +38,35 @@ const applications = (() => {
   }
 
   function session() {
-    let draft, policy, ranking, confirmed = false;
+    let draft, policy, ranking, nominee, confirmed = false;
+    const votes = new Map();
+    const roles = ['organizer', 'sponsor'];
+    function eligible() {
+      return ranking.filter(row => row.canWork);
+    }
+    function tied() {
+      const [top] = eligible();
+      return eligible().filter(row => row.tier === top.tier && row.priority === top.priority).map(row => row.id);
+    }
+    function waitlist() {
+      return eligible().find(row => row.id !== nominee)?.id;
+    }
+    function status() {
+      const disputed = [...votes.values()].some(id => id !== nominee);
+      return { nominee, candidates: tied(), waitlist: waitlist(), selected: null, disputed,
+        pending: roles.filter(role => !votes.has(role)), votes: Object.fromEntries(votes) };
+    }
+    function requireShared(role) {
+      if (!ranking || confirmed || policy.mode !== 'shared' || !roles.includes(role))
+        throw new Error('Only active shared reviewers can revisit a decision.');
+    }
     return Object.freeze({
-      fund(role, prefer = false, event = null) {
+      fund(role, prefer = false, event = null, mode = 'organizer') {
+        if (!['organizer', 'shared'].includes(mode)) throw new Error('Unknown decision mode.');
         if (role !== 'sponsor' || draft) throw new Error('Only the sponsor can fund once.');
         if (typeof prefer !== 'boolean' || (prefer && (typeof event !== 'string' || !Object.hasOwn(events, event))))
           throw new Error('Choose a related event.');
-        draft = Object.freeze({ event: prefer ? event : null, pay, mode: 'organizer' });
+        draft = Object.freeze({ event: prefer ? event : null, pay, mode });
         return draft;
       },
       publish(role) {
@@ -57,14 +79,34 @@ const applications = (() => {
         if (!policy || ranking) throw new Error('Publish once before reviewing applications.');
         if (![0, 1].includes(plan) || typeof available !== 'boolean') throw new Error('Choose a plan and availability.');
         ranking = rank(policy.event, plan, available);
+        nominee = eligible()[0]?.id;
         return ranking;
+      },
+      sharedStatus() {
+        if (!ranking || confirmed || policy.mode !== 'shared') throw new Error('No active shared decision.');
+        return status();
+      },
+      revisit(role, id) {
+        requireShared(role);
+        if (!tied().includes(id)) throw new Error('Choose a tied, eligible nominee.');
+        nominee = id;
+        votes.clear();
+        return status();
       },
       confirm(role, id) {
         if (!ranking || confirmed) throw new Error('Review first and confirm only once.');
-        const [selected, waiting] = ranking.filter(row => row.canWork);
-        if (role !== 'organizer' || selected?.id !== id) throw new Error('Organizer must confirm the ranked nominee.');
+        if (policy.mode === 'shared') {
+          requireShared(role);
+          if (votes.has(role) || status().disputed) throw new Error('Revisit to reset both votes.');
+          if (id !== 'disagree' && !tied().includes(id)) throw new Error('Invalid candidate.');
+          votes.set(role, id);
+          const current = status();
+          if (current.disputed || current.pending.length) return current;
+        } else if (role !== 'organizer' || id !== nominee) {
+          throw new Error('Organizer must confirm the ranked nominee.');
+        }
         confirmed = true;
-        return { selected: selected.id, waitlist: waiting?.id, pay };
+        return { selected: nominee, waitlist: waitlist(), pay };
       },
     });
   }

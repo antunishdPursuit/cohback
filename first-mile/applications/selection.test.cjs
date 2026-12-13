@@ -85,3 +85,63 @@ test('funding does not give the sponsor authority to rank or confirm', () => {
   assert.throws(() => s.confirm('organizer', 'G'));
   assert.deepEqual(s.confirm('organizer', 'A'), { selected: 'A', waitlist: 'B', pay: 80 });
 });
+
+function shared(plan = 1, available = true) {
+  const s = app.session();
+  const terms = s.fund('sponsor', true, 'forms', 'shared');
+  assert.equal(terms.mode, 'shared');
+  assert.equal(s.publish('organizer'), terms);
+  assert.throws(() => s.fund('sponsor', false, null, 'organizer'));
+  s.review('organizer', plan, available);
+  return s;
+}
+
+test('shared decision needs two distinct approvals in either order', () => {
+  for (const [one, two] of [['sponsor', 'organizer'], ['organizer', 'sponsor']]) {
+    const s = shared();
+    for (const actor of ['student', 'A', undefined]) assert.throws(() => s.confirm(actor, 'A'));
+    const pending = s.confirm(one, 'A');
+    assert.equal(pending.selected, null);
+    assert.deepEqual(pending.pending, [two]);
+    assert.throws(() => s.confirm(one, 'A'));
+    assert.throws(() => s.confirm(one, 'B'));
+    assert.deepEqual(s.confirm(two, 'A'), { selected: 'A', waitlist: 'B', pay: 80 });
+    assert.throws(() => s.confirm(two, 'A'));
+    assert.throws(() => s.revisit(one, 'B'));
+  }
+});
+
+test('different candidates never combine, revisiting clears votes and updates waitlist', () => {
+  const s = shared();
+  s.confirm('organizer', 'A');
+  const split = s.confirm('sponsor', 'B');
+  assert(split.disputed);
+  assert.equal(split.selected, null);
+  assert.throws(() => s.confirm('sponsor', 'A'));
+  assert.throws(() => s.revisit('student', 'B'));
+  const changed = s.revisit('sponsor', 'B');
+  assert.deepEqual(changed.pending, ['organizer', 'sponsor']);
+  assert.equal(changed.waitlist, 'A');
+  assert.equal(s.confirm('organizer', 'B').selected, null);
+  assert.deepEqual(s.confirm('sponsor', 'B'), { selected: 'B', waitlist: 'A', pay: 80 });
+});
+
+test('one dissent pauses a single-nominee decision, no bypass by lower fit or unavailable nominees', () => {
+  const s = shared(0);
+  assert.throws(() => s.confirm('sponsor', 'C'));
+  assert.throws(() => s.revisit('organizer', 'G'));
+  assert.throws(() => shared(1, false).revisit('organizer', 'B'));
+  assert(s.confirm('sponsor', 'disagree').disputed);
+  assert.throws(() => s.confirm('organizer', 'A'));
+  const reopened = s.revisit('organizer', 'A');
+  assert.equal(reopened.pending.length, 2);
+  assert.throws(() => app.session().fund('sponsor', false, null, 'unknown'));
+});
+
+test('changing a live nomination invalidates prior approval', () => {
+  const s = shared();
+  s.confirm('sponsor', 'A');
+  assert.equal(s.revisit('organizer', 'B').pending.length, 2);
+  assert.equal(s.confirm('organizer', 'B').selected, null);
+  assert.equal(s.confirm('sponsor', 'B').selected, 'B');
+});
