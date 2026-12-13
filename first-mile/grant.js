@@ -8,7 +8,7 @@ const firstMile = (() => {
   const program = 'Program operator';
   const sponsor = 'Sponsor';
   const roles = { fund: sponsor, enroll: program, wait: 'Clock',
-    confirm: 'Simulation', refund: sponsor };
+    confirm: 'Simulated payment operator', refund: sponsor };
   const workshops = Object.freeze({
     buenosAires: Object.freeze({ region: 'South America', label: 'Buenos Aires, Argentina', fare: 5 }),
     montevideo: Object.freeze({ region: 'South America', label: 'Montevideo, Uruguay', fare: 6 }),

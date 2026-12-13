@@ -196,9 +196,9 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
     if (method === 'touch') await p.setViewportSize({ width: 375, height: 812 });
     const button = name => p.getByRole('button', { name });
     for (const label of [/Commit 100/, /Verify enrollment/, /Deliver form/]) await button(label).click();
-    const approve = button(/Approve and release/);
+    const approve = button(/Approve work/);
     if (method === 'touch') {
-      await approve.scrollIntoViewIfNeeded();
+      await approve.tap({ trial: true });
       const { x, y, width, height } = await approve.boundingBox();
       for (let i = 0; i < 2; i++) await p.touchscreen.tap(x + width / 2, y + height / 2);
     } else if (method === 'keyboard') {
@@ -263,12 +263,14 @@ for (const shared of [true, false]) {
     if (shared) {
       assert.match(await text('policy'), /Shared decision.*Browser testing lab/);
       await click(/Revisit Student B/);
-      await click(/Approve Student B/);
+      await button(/Approve Student B/).dblclick();
+      assert.match(await text('ballots'), /organizer · Student B/);
       assert(await p.isHidden('#payment'));
       await p.selectOption('#actor', 'sponsor');
       await click(/Approve Student B/);
     } else await click(/Organizer · Confirm Student A/);
     assert.match(await text('summary'), new RegExp(who));
+    assert.match(await text('paymentStatus'), /Verify enrollment/);
     assert.equal(await button(/Confirm payment/).count(), 0);
     await click(/Program operator · Verify enrollment/);
     assert.equal(await text('clock'), 'Day 1, 09:00 · ' + who);
@@ -276,19 +278,26 @@ for (const shared of [true, false]) {
     await ledger(80, 0, fare, remainder, 0, 0);
     await click(new RegExp(who + ' · Deliver'));
     assert.equal(await button(/Mina.*Approve/).count(), 0);
+    assert.match(await text('paymentStatus'), /Jo reviews/);
     if (shared) {
       await click(/missed deadline/);
       assert.equal(await text('clock'), 'Day 3, 17:00 · Student B');
       assert.equal(await button(/Jo.*Approve/).count(), 0);
+      assert.match(await text('paymentStatus'), /Mina is now/);
       await click(/Withdraw/);
+      assert.match(await text('paymentStatus'), /withdrawal/i);
     }
     await ledger(0, 80, fare, remainder, 0, 0);
     assert.equal(await button(/Refund/).count(), 0);
     await button(shared ? /Mina.*Approve/ : /Jo.*Approve/).dblclick();
     await ledger(0, 80, fare, remainder, 0, 0);
     const confirm = button(/Confirm payment/);
+    assert.match(await text('paymentStatus'), /awaiting confirmation/);
     assert(await confirm.isDisabled());
+    const fill = () => confirm.evaluate(b => getComputedStyle(b).backgroundColor);
+    const disabledFill = await fill();
     await p.getByRole('checkbox', { name: new RegExp('80 to ' + who) }).check();
+    assert.notEqual(await fill(), disabledFill);
     await confirm.click();
     await ledger(0, 0, 80 + fare, 0, remainder, 0);
     assert((await text('history')).includes('Confirmed 80 to ' + who));
@@ -298,3 +307,24 @@ for (const shared of [true, false]) {
     assert.equal(await text('stage'), 'Workshop settled');
   });
 }
+
+test('a second touch on the same spot cannot act for the next role', async t => {
+  const p = await openDemo(t, '', true);
+  await p.setViewportSize({ width: 375, height: 812 });
+  const doubleTap = async name => {
+    const button = p.getByRole('button', { name });
+    await button.tap({ trial: true });
+    const { x, y, width, height } = await button.boundingBox();
+    for (let i = 0; i < 2; i++) await p.touchscreen.tap(x + width / 2, y + height / 2);
+  };
+  await doubleTap(/Commit 100/);
+  await doubleTap(/Verify enrollment/);
+  assert.equal(await p.textContent('#step-title'), 'Access paid');
+  await doubleTap(/Deliver form/);
+  await doubleTap(/missed deadline/);
+  assert.equal(await p.textContent('#role'), 'Mina · program reviewer');
+  assert(!/Withdrawn/.test(await p.textContent('#person')));
+  await doubleTap(/Approve work/);
+  assert.equal(await p.textContent('#reserved'), '80');
+  assert(!await p.getByRole('checkbox').isChecked());
+});

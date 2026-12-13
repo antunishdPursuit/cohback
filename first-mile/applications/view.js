@@ -167,12 +167,20 @@ function payment(state, focus = true) {
   ledger(state);
   put('clock', time + ' · ' + recipient);
   put('stage', titles[phase]);
-  const summary = recipient + ' received ' + balances.paid + ' test units. ' +
-    (balances.refunded ? balances.refunded + ' returned to the sponsor.' :
-      balances.refundable ? balances.refundable + ' available to refund.' :
-      balances.reserved ? '80 reserved. Jo reviews before day 3 at 17:00. Mina takes over then.' :
-      'The learner keeps the fare even if they withdraw.');
-  put('paymentStatus', summary);
+  const balance = recipient + ' received ' + balances.paid + ' test units. ';
+  const withdrawal = state.withdrawn ? 'Withdrawal recorded. ' : '';
+  const review = state.hour < firstMile.deadline
+    ? 'Jo reviews before day 3 at 17:00.'
+    : 'Mina is now the program reviewer.';
+  const messages = {
+    committed: 'Verify enrollment to pay ' + state.fare + ' before the workshop.',
+    enrolled: 'The learner keeps the fare even if they withdraw.',
+    pending: '80 reserved. ' + review,
+    approved: '80 reserved, awaiting confirmation by the simulated payment operator.',
+  };
+  const closing = balances.refunded ? balances.refunded + ' returned to the sponsor.'
+    : balances.refundable + ' available to refund.';
+  put('paymentStatus', balance + withdrawal + (messages[phase] || closing));
   el('history').replaceChildren(...history.reverse().map(row => {
     const item = document.createElement('li');
     const meta = document.createElement('strong');
