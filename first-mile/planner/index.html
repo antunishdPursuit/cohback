@@ -21,11 +21,21 @@
       <h2 id="event">Workshop details</h2>
       <label>Event city<select id="city"></select></label>
       <div class="pair">
-        <label>Venue (optional)<input id="venue" placeholder="Workshop hall" maxlength="60" autocomplete="off"></label>
+        <label>Public venue (optional)<input id="venue" placeholder="Workshop hall" maxlength="60" autocomplete="off"></label>
         <label>Date (optional)<input id="date" type="date"></label>
       </div>
-      <p>Venue and date label your plan. Only the city sets the sample fares.</p>
-      <label>Fare source<select id="mode"><option value="test">Fictional test units</option><option value="local">Published local fares</option></select></label>
+      <p>Use public venue names only. Venue and date are labels, never routing inputs.</p>
+      <label>Fare source<select id="mode"><option value="test">Fictional test units</option><option value="local">Published local fares</option>
+        <option value="pilot">Direct fare bands · Lisbon or Buenos Aires</option></select></label>
+      <div id="pilot" hidden>
+        <p id="scope"></p>
+        <label id="cardLabel">SUBE for both routes<select id="card">
+          <option value="">Choose registration status</option><option value="registered">Registered</option>
+          <option value="unregistered">Unregistered</option></select></label>
+        <label id="bandLabel"><span id="bandTitle"></span><select id="band"></select></label>
+        <p>Only direct trips with the same adult fare each way. If a transfer, fare change or unknown leg is involved, check the route manually.</p>
+        <p><a id="coverage" target="_blank" rel="noopener noreferrer"></a></p>
+      </div>
       <label><span id="currency">Sponsor budget</span><input id="budget" value="100" inputmode="decimal" autocomplete="off"></label>
       <fieldset><legend>Who should the budget cover?</legend>
         <label><input type="radio" name="allocation" value="center"> City center only</label>

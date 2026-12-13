@@ -110,3 +110,42 @@ test('shared mode pauses on dissent, clears votes on change and accepts both app
     await Promise.all([p.waitForEvent('load'), p.click('#reset')]);
   }
 });
+
+test('direct bands require known service and currency, never reuse unsupported estimates', async t => {
+  const p = await openDemo(t, 'planner');
+  for (const width of [375, 1200]) {
+    await p.setViewportSize({ width, height: 840 });
+    await p.selectOption('#city', 'lisbon');
+    await p.selectOption('#mode', 'pilot');
+    await p.check('[value=outer]');
+    assert(await p.isHidden('#details'));
+    await p.selectOption('#band', '4');
+    await p.fill('#budget', '5.09');
+    assert.equal(await p.textContent('#count'), '0 students');
+    await p.fill('#budget', '5.10');
+    assert.equal(await p.textContent('#cost'), 'EUR 5.10');
+    await p.selectOption('#band', 'transfer');
+    assert(await p.isHidden('#details'));
+    assert.equal(await p.textContent('#rates'), '');
+    assert.match(await p.textContent('#message'), /manual/i);
+    await p.selectOption('#city', 'buenosAires');
+    assert.equal(await p.inputValue('#budget'), '');
+    await p.selectOption('#band', '3');
+    assert(await p.isHidden('#details'));
+    await p.selectOption('#card', 'registered');
+    await p.fill('#budget', '3160');
+    assert.equal(await p.textContent('#count'), '2 students');
+    await p.selectOption('#card', 'unregistered');
+    assert.equal(await p.textContent('#count'), '1 student');
+    await p.check('[value=center]');
+    await p.fill('#budget', '5072.28');
+    assert.equal(await p.textContent('#cost'), 'ARS 5,072.28');
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.selectOption('#city', 'madrid');
+    assert(await p.isHidden('#details'));
+    assert.match(await p.textContent('#message'), /manual/i);
+    await p.selectOption('#mode', 'local');
+    await p.fill('#budget', '4');
+    assert.equal(await p.textContent('#cost'), 'EUR 4.00');
+  }
+});

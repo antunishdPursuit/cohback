@@ -44,19 +44,61 @@ function coverageMessage(p, fare) {
   return 'Budget below one complete round trip.';
 }
 
+function configurePilot(id) {
+  const lisbon = id === 'lisbon';
+  const supported = lisbon || id === 'buenosAires';
+  el('cardLabel').hidden = id !== 'buenosAires';
+  el('card').value = '';
+  el('bandLabel').hidden = el('coverage').hidden = !supported;
+  el('band').replaceChildren(new Option('Choose a known fare band', ''));
+  if (!supported) {
+    put('scope', 'Only Lisbon and Buenos Aires have direct bands. Select Published local fares for this city.');
+    return;
+  }
+  put('scope', lisbon
+    ? 'Compare two independent Metro rides with direct CP train rides. Use the operator’s zone count. Network data alone cannot establish a fare.'
+    : 'Compare Subte rides within the first 20 monthly journeys with direct rail rides. BA Data reports suspended API and GTFS datasets. No live route check.');
+  put('bandTitle', lisbon ? 'Outer comparison · CP zones' : 'Outer comparison · rail section');
+  for (let i = 1; i <= (lisbon ? 8 : 3); i++)
+    el('band').add(new Option(lisbon ? 'CP zones: ' + i : 'Rail section ' + i, String(i)));
+  el('band').add(new Option('Transfer or missing fare', 'transfer'));
+  put('coverage', lisbon ? 'TML network coverage' : 'BA Data suspension notice');
+  el('coverage').href = lisbon ? 'https://go.tmlmobilidade.pt/hub/docs/coverage'
+    : 'https://data.buenosaires.gob.ar/es_AR/dataset/subte-gtfs';
+}
+
 let currency;
 function update(event) {
   const city = rates[el('city').value];
   const field = event?.target.id;
   put('workshop', [city.city, el('venue').value.trim(), el('date').value].filter(Boolean).join(' · '));
   if (field === 'venue' || field === 'date') return;
-  const fare = quote(el('city').value, el('mode').value);
-  if (currency !== fare.currency) el('budget').value = fare.currency === 'test units' ? '100' : '';
-  currency = fare.currency;
+  const id = el('city').value;
+  const mode = el('mode').value;
+  const pilot = mode === 'pilot';
+  const changed = !event || field === 'city' || field === 'mode';
+  el('pilot').hidden = !pilot;
+  if (pilot && changed) configurePilot(id);
+  const unit = mode === 'test' ? 'test units' : city.currency;
+  if (currency !== unit) el('budget').value = unit === 'test units' ? '100' : '';
+  currency = unit;
   put('currency', 'Sponsor budget (' + currency + ')');
   const strategy = document.querySelector('input[name=allocation]:checked').value;
   el('minimumLabel').hidden = strategy !== 'mixed';
-  if (!event || field === 'city' || field === 'mode') showRates(city, fare, el('mode').value === 'local');
+  let estimate;
+  try {
+    estimate = pilot ? farePlanner.direct(id, el('band').value, el('card').value)
+      : { rate: city, fare: quote(id, mode) };
+  } catch (error) {
+    el('rates').replaceChildren();
+    put('source', 'No estimate until both direct fares are known.');
+    el('details').hidden = true;
+    put('count', 'Check route');
+    put('message', error.message);
+    return;
+  }
+  const { rate, fare } = estimate;
+  if (changed || field === 'card' || field === 'band') showRates(rate, fare, mode !== 'test');
   if (!el('budget').value.trim() && currency !== 'test units') {
     el('details').hidden = true;
     put('count', 'Enter a budget');
@@ -64,7 +106,7 @@ function update(event) {
     return;
   }
   try {
-    const p = plan(fare, el('budget').value, strategy, el('minimum').value);
+    const p = plan(fare, el('budget').value, strategy, el('minimum').value, currency);
     const count = p.center + p.outer;
     put('count', count + (count === 1n ? ' student' : ' students'));
     put('center', p.center);
