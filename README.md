@@ -23,6 +23,28 @@ delivery, fixed amounts and recipients, one release per payment and conservation
 at every step. Wrong roles, premature confirmations, repeat payouts and refunds
 of earned amounts must fail without moving funds.
 
+### Local validator and limits
+
+The separate [project payout validator](spec/first-mile.md) tests one reserved
+80-unit input. Seven Aiken fixtures accept Jo before the cutoff and Mina from
+the cutoff onward. They reject early program approval, late mentor approval,
+a time range across the cutoff, a different payee or a changed amount.
+Reviewers attest completion. The script cannot inspect the work or authenticate
+browser actions. The browser does not call the validator.
+
+Run `../run test` from this Mac checkout for all 28 checks, including the
+original 14 vesting checks. For a fresh offline rebuild of the local commit,
+run `../verify-offline`. Both use the private project tools outside Git.
+
+Before preprod, implement funding, access and refund transactions, connect
+authenticated test signers and verify the full lifecycle on a local devnet.
+A preprod client would need a documented launch command, network checks,
+an external provider key, a blank example configuration and verified script
+addresses and policy IDs. No deployment or submission is included. Eligibility
+and the original kickoff repository remain unverified. An entry would also
+need verified public history from inception, team details, a business pitch
+and a valid final submission for the registered project.
+
 The earlier vesting contract releases value by time. It cannot decide whether
 a mentor accepted a deliverable. Its separate demo is preserved below.
 

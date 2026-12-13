@@ -15,3 +15,5 @@ locker recover after the recovery time. No minting policy is implemented here.
 The local simulation models only scheduling, viewing and claiming. Its clock,
 role labels and request IDs are fixtures. It does not create transactions,
 model fees, cancel grants or enforce signatures.
+
+See [First Mile](first-mile.md) for the independent reviewed payout example.
