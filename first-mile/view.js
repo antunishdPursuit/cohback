@@ -76,10 +76,21 @@ function render(focus = false) {
     const event = firstMile.request(state, action);
     button.textContent = labels[action] ?? (action === 'enroll'
       ? 'Verify enrollment and pay ' + event.amount : 'Refund unused ' + event.amount);
-    button.addEventListener('click', () => {
+    if (action === 'confirm') {
+      const label = document.createElement('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.autocomplete = 'off';
+      label.append(check, ' I checked the payment of ' + event.amount + ' to ' + event.to + '.');
+      button.disabled = true;
+      check.onchange = () => { button.disabled = !check.checked; };
+      choices.append(label);
+    }
+    button.addEventListener('click', click => {
+      if (click.detail > 1 || button.disabled || !button.isConnected) return;
       state = firstMile.apply(state, event);
       render(true);
-    }, { once: true });
+    });
     choices.append(button);
   }
 

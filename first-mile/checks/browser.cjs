@@ -14,8 +14,8 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-async function openDemo(t, folder) {
-  const page = await browser.newPage({ offline: true });
+async function openDemo(t, folder, hasTouch = false) {
+  const page = await browser.newPage({ offline: true, hasTouch });
   page.setDefaultTimeout(3000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -187,5 +187,43 @@ for (const width of [320, 375, 400, 768, 769, 1280]) {
     t.diagnostic('Heading, rules, checkbox label ' + ratios.map(r => r.toFixed(2)).join(', '));
     assert.equal(ratios.length, 3);
     assert(ratios.every(r => r >= 4.5));
+  });
+}
+
+for (const method of ['mouse', 'touch', 'keyboard']) {
+  test(method + ' approval requires a separate payment confirmation', async t => {
+    const p = await openDemo(t, '', method === 'touch');
+    if (method === 'touch') await p.setViewportSize({ width: 375, height: 812 });
+    const button = name => p.getByRole('button', { name });
+    for (const label of [/Commit 100/, /Verify enrollment/, /Deliver form/]) await button(label).click();
+    const approve = button(/Approve and release/);
+    if (method === 'touch') {
+      await approve.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = await approve.boundingBox();
+      for (let i = 0; i < 2; i++) await p.touchscreen.tap(x + width / 2, y + height / 2);
+    } else if (method === 'keyboard') {
+      await approve.press('Enter');
+      await p.keyboard.press('Enter');
+    } else await approve.dblclick();
+    assert.equal(await p.textContent('#reserved'), '80');
+    assert.equal(await p.textContent('#paid'), '5');
+    const check = p.getByRole('checkbox', { name: /80 to Learner A/ });
+    const confirm = button(/Confirm payment/);
+    if (await check.isChecked()) await check.uncheck();
+    assert(await confirm.isDisabled());
+    if (method === 'keyboard') {
+      await p.keyboard.press('Tab');
+      assert(await check.evaluate(c => document.activeElement === c));
+      for (const key of ['Space', 'Tab', 'Enter']) await p.keyboard.press(key);
+    } else if (method === 'touch') {
+      await check.tap();
+      await confirm.tap();
+    } else {
+      await check.check();
+      await confirm.click();
+    }
+    assert.equal(await p.textContent('#paid'), '85');
+    assert.equal(await p.textContent('#reserved'), '0');
+    assert.equal(await confirm.count(), 0);
   });
 }
