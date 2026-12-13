@@ -1,25 +1,17 @@
-# Protocol specification
+# One contributor grant
 
-This folder holds the **specification** of grant-vesting: what the protocol
-does and why it is safe, written as plain text (Markdown) for people to read.
-Nothing in it is executed or built.
+The manager schedules a fixed amount of one fictional token for one contributor.
+The schedule is immutable. A claim requires the beneficiary and cannot release
+unvested tokens. At time t, vested units equal the total times the fraction of
+the duration elapsed, rounded down and bounded by zero and the total.
+Locked = total − vested. Available = vested − claimed. The three buckets sum to the total.
 
-Use it to design a change before writing validators, and to review changes
-against: if the code and the spec disagree, one of them is wrong.
+The Aiken validator uses ContractsLibrary v0.2.0 [linear vesting](https://github.com/input-output-hk/contracts-library/blob/34747a100eb1be1c0477eec2ff09c2e76b9c614e/docs/vesting/spec.md).
+A lock uses an inline datum with beneficiary, locker, asset bundle, start, end
+and later recovery time. Claim uses the lower validity bound and preserves any
+required remainder at the same address with unchanged datum. Cancel lets the
+locker recover after the recovery time. No minting policy is implemented here.
 
-## Conventions
-
-- One document per protocol or feature (e.g. `giftcard.md`). Add new ones next
-  to it and list them below.
-- Each document describes **actors**, **assets**, **validators** (parameters,
-  datum, redeemer, and the rules they enforce), **transactions** (inputs,
-  outputs, mint), and the **invariants** the protocol must keep.
-- Keep the spec in step with the code: a pull request that changes a validator
-  updates its spec in the same change.
-- Formal, machine-checked specifications belong to the formal-methods
-  component, not here. This folder is the human-readable source of intent.
-
-## Documents
-
-- [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
-  generated project. Replace it with your own protocol's spec.
+The local simulation models only scheduling, viewing and claiming. Its clock,
+role labels and request IDs are fixtures. It does not create transactions,
+model fees, cancel grants or enforce signatures.
