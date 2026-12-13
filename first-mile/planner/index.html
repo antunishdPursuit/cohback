@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Sponsor Fare Planner · Cohback</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="planner.css">
+<script defer src="fares.js"></script>
+<script defer src="planner.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><strong class="brand">Cohback</strong><span>First Mile · Offline planning</span></div></header>
+<main class="wrap">
+  <div class="title"><div><h1>Sponsor Fare Planner</h1>
+    <p>How many students can travel to the workshop and back? Each student needs two complete legs.</p></div></div>
+  <noscript>Enable local JavaScript to calculate coverage.</noscript>
+  <div class="grid">
+    <section class="sheet" aria-labelledby="event">
+      <h2 id="event">Workshop details</h2>
+      <label>Event city<select id="city"></select></label>
+      <div class="pair">
+        <label>Venue (optional)<input id="venue" placeholder="Workshop hall" maxlength="60" autocomplete="off"></label>
+        <label>Date (optional)<input id="date" type="date"></label>
+      </div>
+      <p>Venue and date label your plan. Only the city sets the sample fares.</p>
+      <label>Fare source<select id="mode"><option value="test">Fictional test units</option><option value="local">Published local fares</option></select></label>
+      <label><span id="currency">Sponsor budget</span><input id="budget" value="100" inputmode="decimal" autocomplete="off"></label>
+      <fieldset><legend>Who should the budget cover?</legend>
+        <label><input type="radio" name="allocation" value="center"> City center only</label>
+        <label><input type="radio" name="allocation" value="outer"> Outer area only</label>
+        <label><input type="radio" name="allocation" value="mixed" checked> Outer minimum first, then city center</label>
+        <label id="minimumLabel">Minimum outer riders<input id="minimum" value="5" inputmode="numeric" autocomplete="off"></label>
+      </fieldset>
+    </section>
+    <div>
+      <section class="step" aria-labelledby="coverage">
+        <h2 id="coverage">Round trips covered</h2><p id="workshop"></p>
+        <div role="status" aria-atomic="true">
+          <strong id="count"></strong><p id="message"></p>
+          <dl id="details"><div><dt>City center</dt><dd id="center"></dd></div>
+          <div><dt>Outer area</dt><dd id="outer"></dd></div>
+          <div><dt>Estimated cost</dt><dd id="cost"></dd></div>
+          <div><dt>Stays with sponsor</dt><dd id="left"></dd></div></dl>
+        </div>
+      </section>
+      <section class="history" aria-labelledby="fares"><h2 id="fares">Per student, round trip</h2>
+        <div id="rates"></div><p id="source"></p>
+      </section>
+    </div>
+  </div>
+  <footer>Travel estimates only. No booking, payments, currency conversion, meals, equipment or project pay. All unused funds stay with the sponsor.</footer>
+</main>
+</body>
+</html>

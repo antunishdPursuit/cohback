@@ -11,6 +11,7 @@ body, h1, h2, h3, p, dl, dd, ol { margin: 0 }
 .wrap { width: min(68rem, 92%); margin: auto }
 .top, .row, .title, .brand, dl div { display: flex; align-items: center; justify-content: space-between; gap: var(--s); flex-wrap: wrap }
 header { border-bottom: 1px solid var(--line) }
+.top a { color: var(--ink); font-weight: 650; text-underline-offset: .2em }
 .top { padding: var(--m) 0; font-size: .9rem }
 .brand { font-size: 1.3rem; letter-spacing: -.04em }
 .title { margin: var(--xl) 0 }
