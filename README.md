@@ -6,6 +6,29 @@ From the checkout on this Mac, open the offline demo in one command.
 open first-mile/index.html
 ```
 
+## Paid project applications
+
+Open [the applications demo](first-mile/applications/index.html) in a separate
+tab. The sponsor can publish the default policy or choose a related event.
+Publish locks the rules in this tab before the guided beginner application
+and review. Choose a short plan, indicate availability and review the cards.
+Confirm the recommendation to record a local choice. Restart for a new run.
+
+The single opening pays 80 test units. Availability by Friday is required.
+The fixture reviewer awards one point each for a build step and a specific
+test case. Verified participation in the chosen event breaks ties within a
+tier only. Remaining ties use the fixed sample order A–G.
+
+With the first plan and availability checked, A leads. The next eligible
+student is B by default, C for the forms workshop and D for the testing lab.
+In the forms example C checked in, D participated remotely, E only RSVP’d and
+F has an unfinished check-in. In the testing example F only self-reported.
+These are synthetic organizer records. The browser simulates roles and the
+policy lock. No real verification, offer, message or payment occurs.
+
+Run `node --test first-mile/applications/selection.test.cjs` for the ranking,
+eligibility, locking and confirmation tests.
+
 ## Sponsor Fare Planner
 
 Open [the travel planner](first-mile/planner/index.html) directly or use the
@@ -67,7 +90,7 @@ a time range across the cutoff, a different payee or a changed amount.
 Reviewers attest completion. The script cannot inspect the work or authenticate
 browser actions. The browser does not call the validator.
 
-Run `../run test` from this Mac checkout for all 38 checks, including the
+Run `../run test` from this Mac checkout for all 44 checks, including the
 original 14 vesting checks. For a fresh offline rebuild of the local commit,
 run `../verify-offline`. Both use the private project tools outside Git.
 
