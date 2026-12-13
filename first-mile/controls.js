@@ -7,6 +7,16 @@ const labels = {
   withdraw: 'Withdraw as learner',
 };
 
+// A new control can appear directly under the pointer between taps.
+// Keep the boundary on the stable container. Keyboard activation has detail 0.
+const lastAction = new WeakMap();
+function repeatsAction(choices, click) {
+  if (!click.detail) return false;
+  const previous = lastAction.get(choices);
+  return click.detail > 1 || (previous && click.timeStamp - previous.timeStamp < 550 &&
+    Math.hypot(click.clientX - previous.x, click.clientY - previous.y) < 12);
+}
+
 function renderGrantActions(choices, requests, handle, showRoles = false) {
   choices.replaceChildren();
   for (const event of requests) {
@@ -23,11 +33,17 @@ function renderGrantActions(choices, requests, handle, showRoles = false) {
       check.autocomplete = 'off';
       label.append(check, ' I checked the payment of ' + event.amount + ' to ' + event.to + '.');
       button.disabled = true;
+      label.addEventListener('click', click => {
+        if (repeatsAction(choices, click)) click.preventDefault();
+      });
       check.onchange = () => { button.disabled = !check.checked; };
       choices.append(label);
     }
     button.addEventListener('click', click => {
       if (click.detail > 1 || button.disabled || !button.isConnected) return;
+      if (click.detail && action === 'approve') {
+        lastAction.set(choices, { x: click.clientX, y: click.clientY, timeStamp: click.timeStamp });
+      }
       handle(event);
     });
     choices.append(button);

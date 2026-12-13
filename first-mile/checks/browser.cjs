@@ -209,7 +209,7 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
     assert.equal(await p.textContent('#paid'), '5');
     const check = p.getByRole('checkbox', { name: /80 to Learner A/ });
     const confirm = button(/Confirm payment/);
-    if (await check.isChecked()) await check.uncheck();
+    assert(!await check.isChecked());
     assert(await confirm.isDisabled());
     if (method === 'keyboard') {
       await p.keyboard.press('Tab');
@@ -225,5 +225,76 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
     assert.equal(await p.textContent('#paid'), '85');
     assert.equal(await p.textContent('#reserved'), '0');
     assert.equal(await confirm.count(), 0);
+  });
+}
+
+for (const shared of [true, false]) {
+  test('connected workshop · ' + (shared ? 'shared mobile handoff' : 'organizer on time'), async t => {
+    const p = await openDemo(t, 'applications', shared);
+    await p.setViewportSize({ width: shared ? 375 : 1200, height: 844 });
+    await p.goto(p.url() + '?recipient=Other&amount=900&currency=UYU#selected=G');
+    const text = id => p.innerText('#' + id);
+    const button = name => p.getByRole('button', { name });
+    const click = name => button(name).click();
+    const who = shared ? 'Student B' : 'Student A';
+    const fare = shared ? 6 : 5;
+    const remainder = 20 - fare;
+    const workshop = await text('workshop');
+    assert.match(workshop, /Montevideo.*16 December 2026/);
+    const ledger = async (...parts) => {
+      assert.equal(await text('workshop'), workshop);
+      assert.equal(await text('total'), '100');
+      const values = await p.locator('#ledger dd').allTextContents();
+      assert.deepEqual(values.slice(1).map(Number), parts);
+      assert.equal(parts.reduce((a, b) => a + b), 100);
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    };
+    if (shared) {
+      await p.selectOption('#mode', 'shared');
+      await p.check('#prefer');
+      await p.selectOption('#event', 'testing');
+    } else await p.selectOption('#band', 'center');
+    await click(/Commit 100/);
+    await ledger(80 + fare, 0, 0, remainder, 0, 0);
+    for (const id of ['band', 'mode', 'event', 'prefer']) assert(await p.isDisabled('#' + id));
+    await click(/Publish and lock/);
+    await p.check('[name=plan][value="1"]');
+    await click(/Verify and review/);
+    if (shared) {
+      assert.match(await text('policy'), /Shared decision.*Browser testing lab/);
+      await click(/Revisit Student B/);
+      await click(/Approve Student B/);
+      assert(await p.isHidden('#payment'));
+      await p.selectOption('#actor', 'sponsor');
+      await click(/Approve Student B/);
+    } else await click(/Organizer · Confirm Student A/);
+    assert.match(await text('summary'), new RegExp(who));
+    assert.equal(await button(/Confirm payment/).count(), 0);
+    await click(/Program operator · Verify enrollment/);
+    assert.equal(await text('clock'), 'Day 1, 09:00 · ' + who);
+    assert((await text('history')).includes('paid ' + fare + ' to ' + who));
+    await ledger(80, 0, fare, remainder, 0, 0);
+    await click(new RegExp(who + ' · Deliver'));
+    assert.equal(await button(/Mina.*Approve/).count(), 0);
+    if (shared) {
+      await click(/missed deadline/);
+      assert.equal(await text('clock'), 'Day 3, 17:00 · Student B');
+      assert.equal(await button(/Jo.*Approve/).count(), 0);
+      await click(/Withdraw/);
+    }
+    await ledger(0, 80, fare, remainder, 0, 0);
+    assert.equal(await button(/Refund/).count(), 0);
+    await button(shared ? /Mina.*Approve/ : /Jo.*Approve/).dblclick();
+    await ledger(0, 80, fare, remainder, 0, 0);
+    const confirm = button(/Confirm payment/);
+    assert(await confirm.isDisabled());
+    await p.getByRole('checkbox', { name: new RegExp('80 to ' + who) }).check();
+    await confirm.click();
+    await ledger(0, 0, 80 + fare, 0, remainder, 0);
+    assert((await text('history')).includes('Confirmed 80 to ' + who));
+    await click(/Sponsor · Refund/);
+    await ledger(0, 0, 80 + fare, 0, 0, remainder);
+    assert.equal(await p.locator('#choices button').count(), 0);
+    assert.equal(await text('stage'), 'Workshop settled');
   });
 }
