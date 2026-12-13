@@ -47,3 +47,37 @@ test('integer cents and decimal commas preserve exact fare boundaries', () => {
   assert.equal(plan(fare, '15,30', 'outer').outer, 3n);
   assert.equal(plan(fare, '15.29', 'outer').left, 509n);
 });
+
+const { direct } = require('./fares.js');
+
+test('Lisbon direct return estimates use adult Metro and the selected CP zone count', () => {
+  const expected = [300n, 370n, 440n, 510n, 580n, 640n, 710n, 780n];
+  expected.forEach((price, i) => {
+    const { fare } = direct('lisbon', String(i + 1));
+    assert.deepEqual(fare, { center: 380n, outer: price, currency: 'EUR' });
+  });
+  const { fare } = direct('lisbon', '4');
+  assert.equal(plan(fare, '5.09', 'outer').outer, 0n);
+  assert.equal(plan(fare, '5.10', 'outer').outer, 1n);
+  assert.throws(() => plan(fare, '100', 'outer', '', 'ARS'), /currency/);
+});
+
+test('Buenos Aires direct bands separate both SUBE statuses and all rail sections', () => {
+  [90000n, 128000n, 158000n].forEach((price, i) => {
+    const band = String(i + 1);
+    assert.deepEqual(direct('buenosAires', band, 'registered').fare,
+      { center: 393200n, outer: price, currency: 'ARS' });
+    assert.deepEqual(direct('buenosAires', band, 'unregistered').fare,
+      { center: 507228n, outer: 2n * price, currency: 'ARS' });
+  });
+  const { fare } = direct('buenosAires', '3', 'unregistered');
+  assert.equal(plan(fare, '5072.27', 'center').center, 0n);
+  assert.throws(() => plan(fare, '100', 'center', '', 'EUR'), /currency/);
+});
+
+test('unsupported services, transfers, missing bands and ambiguous card status require manual review', () => {
+  for (const args of [['madrid','1'], ['montevideo','2'], ['lisbon',''], ['lisbon','9'],
+    ['lisbon','transfer'], ['buenosAires','3'], ['buenosAires','4','registered'],
+    ['buenosAires','1','unknown'], ['buenosAires','transfer','unregistered']])
+    assert.throws(() => direct(...args), /manual/i);
+});
