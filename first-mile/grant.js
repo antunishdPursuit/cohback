@@ -3,13 +3,12 @@
 // Hours from the start of day one. The deadline belongs to the program reviewer.
 const firstMile = (() => {
   const deadline = 65;
-  const recipient = 'Learner A';
   const mentor = 'Jo · mentor';
   const reviewer = 'Mina · program reviewer';
   const program = 'Program operator';
   const sponsor = 'Sponsor';
-  const roles = { fund: sponsor, enroll: program, submit: recipient, wait: 'Clock',
-    confirm: 'Simulation', withdraw: recipient, refund: sponsor };
+  const roles = { fund: sponsor, enroll: program, wait: 'Clock',
+    confirm: 'Simulation', refund: sponsor };
   const workshops = Object.freeze({
     buenosAires: Object.freeze({ region: 'South America', label: 'Buenos Aires, Argentina', fare: 5 }),
     montevideo: Object.freeze({ region: 'South America', label: 'Montevideo, Uruguay', fare: 6 }),
@@ -18,7 +17,7 @@ const firstMile = (() => {
   });
   function initial(site = 'buenosAires') {
     if (typeof site !== 'string' || !Object.hasOwn(workshops, site)) throw new Error('Unsupported workshop location.');
-    return Object.freeze({ site, hour: 8, phase: 'start', withdrawn: false, approvedBy: null, log: [] });
+    return Object.freeze({ site, recipient: 'Learner A', fare: workshops[site].fare, hour: 8, phase: 'start', withdrawn: false, approvedBy: null, log: [] });
   }
   const time = hour => 'Day ' + (1 + Math.floor(hour / 24)) + ', ' +
     String(hour % 24).padStart(2, '0') + ':00';
@@ -26,7 +25,7 @@ const firstMile = (() => {
 
   function balances(s) {
     const { phase } = s;
-    const { fare } = workshops[s.site];
+    const { fare } = s;
     const funded = phase !== 'start';
     const projectPaid = ['confirmed', 'settled'].includes(phase);
     const paid = !funded || phase === 'committed' ? 0 : fare + (projectPaid ? 80 : 0);
@@ -54,11 +53,12 @@ const firstMile = (() => {
   }
 
   function request(s, action) {
-    const actor = action === 'approve' ? assigned(s) : roles[action];
+    const actor = ['submit', 'withdraw'].includes(action) ? s.recipient :
+      action === 'approve' ? assigned(s) : roles[action];
     if (action === 'fund') return { action, actor, site: s.site };
-    const prices = { enroll: workshops[s.site].fare, confirm: 80, refund: balances(s).refundable };
+    const prices = { enroll: s.fare, confirm: 80, refund: balances(s).refundable };
     if (!Object.hasOwn(prices, action)) return { action, actor };
-    return { action, actor, to: action === 'refund' ? sponsor : recipient, amount: prices[action] };
+    return { action, actor, to: action === 'refund' ? sponsor : s.recipient, amount: prices[action] };
   }
 
   function apply(s, event) {
@@ -70,7 +70,8 @@ const firstMile = (() => {
     if (event.to !== expected.to || event.amount !== expected.amount)
       throw new Error('The recipient and amount are fixed.');
 
-    const { fare, label } = workshops[s.site];
+    const { fare, recipient } = s;
+    const { label } = workshops[s.site];
     const next = { ...s };
     let note;
     switch (action) {
@@ -81,7 +82,7 @@ const firstMile = (() => {
       case 'enroll':
         next.hour = 9;
         next.phase = 'enrolled';
-        note = `Verified enrollment and paid ${fare} to Learner A before the 10:00 trip.`;
+        note = `Verified enrollment and paid ${fare} to ${recipient} before the 10:00 trip.`;
         break;
       case 'submit':
         next.hour = 34;
@@ -95,11 +96,11 @@ const firstMile = (() => {
       case 'approve':
         next.phase = 'approved';
         next.approvedBy = event.actor;
-        note = 'Reviewed the form and its test, approved and released 80 for confirmation.';
+        note = 'Reviewed the form and its test, approved the work and kept 80 reserved for confirmation.';
         break;
       case 'confirm':
         next.phase = 'confirmed';
-        note = 'Confirmed 80 to Learner A. Both payments are complete.';
+        note = `Confirmed 80 to ${recipient}. Both payments are complete.`;
         break;
       case 'withdraw':
         next.withdrawn = true;
