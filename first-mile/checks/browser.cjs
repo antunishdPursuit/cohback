@@ -163,3 +163,29 @@ test('results retain their accessible name when source links change', async t =>
     }
   }
 });
+
+for (const width of [320, 375, 400, 768, 769, 1280]) {
+  test('application panel contrast at ' + width, async t => {
+    const p = await openDemo(t, 'applications');
+    await p.setViewportSize({ width, height: 880 });
+    const ratios = await p.locator('#preferences, #rules, .toggle:visible').evaluateAll(nodes => {
+      function luminance(css) {
+        const [r, g, b] = css.match(/[0-9]+/g).map(n => n / 255)
+          .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+        return .2126 * r + .7152 * g + .0722 * b;
+      }
+      return nodes.map(el => {
+        const fg = luminance(getComputedStyle(el).color);
+        for (let node = el; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'contents' || style.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+          const bg = luminance(style.backgroundColor);
+          return (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05);
+        }
+      });
+    });
+    t.diagnostic('Heading, rules, checkbox label ' + ratios.map(r => r.toFixed(2)).join(', '));
+    assert.equal(ratios.length, 3);
+    assert(ratios.every(r => r >= 4.5));
+  });
+}
