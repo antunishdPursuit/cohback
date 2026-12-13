@@ -6,6 +6,31 @@ From the checkout on this Mac, open the offline demo in one command.
 open first-mile/index.html
 ```
 
+## Sponsor Fare Planner
+
+Open [the travel planner](first-mile/planner/index.html) directly or use the
+**Sponsor Fare Planner** link in First Mile. It opens a separate tab and has
+no access to grant funds. A trip includes travel to the event and back for
+one student. Venue and date are optional labels.
+
+The default uses fictional round trips of 5 center units or 6 outer units.
+With a budget of 100, center only covers 20 students. Outer only covers 16
+and leaves 4. Set the outer minimum to 5 to cover 5 outer and 14 center
+students. If the minimum is unaffordable, the planner shows the shortfall
+and allocates nothing. Otherwise it fills only whole center trips after the
+requested outer trips. The sponsor keeps every unused unit.
+
+Choose **Published local fares** for fixed adult fare examples checked
+December 13, 2026 UTC. Enter a budget in the displayed currency. The planner
+clears the amount when the currency changes and calculates in integer minor
+units. Each route links to its source. Verify actual travel dates, routes,
+transfers and card fees separately. No live quotes, exchange rates or payouts.
+
+Run `node --test first-mile/planner/fares.test.cjs` to check allocations,
+rounding, minimums, invalid input and the four pairs of fares.
+
+## Single-learner grant
+
 Choose one workshop before committing 100 test units. Funding locks the location.
 The operator pays the fare at enrollment before travel. These are fictional
 examples. Citizenship has no effect. No real prices or exchange rates are used.
@@ -42,7 +67,7 @@ a time range across the cutoff, a different payee or a changed amount.
 Reviewers attest completion. The script cannot inspect the work or authenticate
 browser actions. The browser does not call the validator.
 
-Run `../run test` from this Mac checkout for all 33 checks, including the
+Run `../run test` from this Mac checkout for all 38 checks, including the
 original 14 vesting checks. For a fresh offline rebuild of the local commit,
 run `../verify-offline`. Both use the private project tools outside Git.
 
