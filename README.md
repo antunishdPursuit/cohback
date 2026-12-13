@@ -7,13 +7,15 @@ open first-mile/index.html
 ```
 
 The sponsor commits 100 fictional units. The operator verifies enrollment and
-pays 20 before the first travel expense. Deliver the signup form and test to
+pays a 5-unit workshop fare before travel in Ho Chi Minh City, Vietnam. Deliver the signup form and test to
 reserve 80. Jo can approve before day 3 at 17:00. Choose **Simulate a missed
 deadline** to hand review to Mina at that instant. Approval releases the payment.
 Confirmation records the payout. **Restart demo** clears the session.
 
-Try **Withdraw as learner** before delivery. Only the unused 80 can return to
-the sponsor. After delivery, withdrawal preserves all earned pay through review.
+Try **Withdraw as learner** before delivery. The learner keeps the fare.
+The sponsor can then reclaim 95. Otherwise 15 unused units stay on hold until
+the 80-unit payment is confirmed. Only those 15 become refundable. After
+delivery, withdrawal preserves all earned pay through review.
 The shared view is local to one tab. It uses scripted roles and a fixed clock.
 No identity checks, learner records, wallets or real transfers are involved.
 

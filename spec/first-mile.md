@@ -1,6 +1,9 @@
 # First Mile project payout
 
-The browser simulator models two allocations. Access is paid once at enrollment.
+The sponsor funds 100 test units. The workshop fare is paid once at enrollment.
+The 80-unit project allocation is separate. Unused units are held until project
+confirmation or withdrawal before delivery. Only then may the sponsor reclaim
+the unpaid balance once. Refunds never reduce an existing payment.
 A learner who leaves before delivering keeps access but frees the project allocation.
 The fixture assumes a complete deliverable. Delivery reserves the 80 even during
 a late review. Only confirmation counts it as paid. A reserved or paid amount

@@ -10,7 +10,7 @@ const firstMile = (() => {
   const sponsor = 'Sponsor';
   const roles = { fund: sponsor, enroll: program, submit: recipient, wait: 'Clock',
     confirm: 'Simulation', withdraw: recipient, refund: sponsor };
-  const prices = { enroll: 20, confirm: 80, refund: 80 };
+  const fare = 5;
   const initial = () => ({ hour: 8, phase: 'start', withdrawn: false, approvedBy: null, log: [] });
   const time = hour => 'Day ' + (1 + Math.floor(hour / 24)) + ', ' +
     String(hour % 24).padStart(2, '0') + ':00';
@@ -19,13 +19,18 @@ const firstMile = (() => {
   function balances(s) {
     const { phase } = s;
     const funded = phase !== 'start';
+    const projectPaid = ['confirmed', 'settled'].includes(phase);
+    const paid = !funded || phase === 'committed' ? 0 : fare + (projectPaid ? 80 : 0);
+    const closed = ['settled', 'refunded'].includes(phase);
+    const canRefund = ['confirmed', 'unused'].includes(phase);
     return {
       total: funded ? 100 : 0,
-      paid: phase === 'confirmed' ? 100 : !funded || phase === 'committed' ? 0 : 20,
-      committed: phase === 'committed' ? 100 : phase === 'enrolled' ? 80 : 0,
+      paid,
+      committed: phase === 'committed' ? fare + 80 : phase === 'enrolled' ? 80 : 0,
       reserved: ['pending', 'approved'].includes(phase) ? 80 : 0,
-      refundable: phase === 'unused' ? 80 : 0,
-      refunded: phase === 'refunded' ? 80 : 0,
+      unused: funded && !closed && !canRefund ? 100 - 80 - fare : 0,
+      refundable: canRefund ? 100 - paid : 0,
+      refunded: closed ? 100 - paid : 0,
     };
   }
 
@@ -33,7 +38,7 @@ const firstMile = (() => {
     const next = {
       start: ['fund'], committed: ['enroll'], enrolled: ['submit', 'withdraw'],
       pending: s.hour < deadline ? ['approve', 'wait'] : ['approve'],
-      approved: ['confirm'], confirmed: [], unused: ['refund'], refunded: [],
+      approved: ['confirm'], confirmed: ['refund'], settled: [], unused: ['refund'], refunded: [],
     }[s.phase];
     if (!s.withdrawn && ['pending', 'approved'].includes(s.phase)) next.push('withdraw');
     return next;
@@ -41,6 +46,7 @@ const firstMile = (() => {
 
   function request(s, action) {
     const actor = action === 'approve' ? assigned(s) : roles[action];
+    const prices = { enroll: fare, confirm: 80, refund: balances(s).refundable };
     if (!Object.hasOwn(prices, action)) return { action, actor };
     return { action, actor, to: action === 'refund' ? sponsor : recipient, amount: prices[action] };
   }
@@ -58,12 +64,12 @@ const firstMile = (() => {
     switch (action) {
       case 'fund':
         next.phase = 'committed';
-        note = 'Committed 20 for access and 80 for the project.';
+        note = `Committed ${fare} for travel and 80 for the project. Held ${balances(next).unused} unused.`;
         break;
       case 'enroll':
         next.hour = 9;
         next.phase = 'enrolled';
-        note = 'Verified enrollment and paid 20 to Learner A before the 10:00 expense.';
+        note = `Verified enrollment and paid ${fare} to Learner A before the 10:00 trip.`;
         break;
       case 'submit':
         next.hour = 34;
@@ -87,22 +93,22 @@ const firstMile = (() => {
         next.withdrawn = true;
         if (s.phase === 'enrolled') next.phase = 'unused';
         note = next.phase === 'unused'
-          ? 'Withdrew before delivery. The learner keeps 20. Only 80 became refundable.'
-          : 'Withdrew after delivery. The learner keeps 20 and 80 remain reserved.';
+          ? 'Withdrew before delivery. The learner keeps the fare. The remaining budget is refundable.'
+          : 'Withdrew after delivery. The learner keeps the fare and 80 remain reserved.';
         break;
       case 'refund':
-        next.phase = 'refunded';
-        note = 'Returned the unused 80 to the sponsor. No learner payment was reversed.';
+        next.phase = s.phase === 'confirmed' ? 'settled' : 'refunded';
+        note = `Returned ${event.amount} unused units to the sponsor. No payment was reversed.`;
         break;
     }
     const b = balances(next);
-    if (b.total !== b.paid + b.committed + b.reserved + b.refundable + b.refunded)
+    if (b.total !== b.paid + b.committed + b.reserved + b.unused + b.refundable + b.refunded)
       throw new Error('Unbalanced grant.');
     next.log = [...s.log, { hour: next.hour, actor: event.actor, note }];
     return next;
   }
 
-  return { initial, balances, actions, request, apply, assigned, time, deadline, mentor, reviewer };
+  return { fare, initial, balances, actions, request, apply, assigned, time, deadline, mentor, reviewer };
 })();
 
 if (typeof module !== 'undefined') module.exports = firstMile;
