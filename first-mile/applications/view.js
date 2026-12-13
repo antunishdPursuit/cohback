@@ -19,8 +19,16 @@ el('prefer').checked = false;
 el('prefer').onchange = () => {
   el('events').hidden = el('event').disabled = !el('prefer').checked;
 };
+el('fund').onclick = () => {
+  const draft = session.fund('sponsor', el('prefer').checked, el('event').value);
+  put('policy', 'Funded · ' + (draft.event ? applications.events[draft.event] : 'Participation preference off'));
+  el('prefer').disabled = el('event').disabled = true;
+  el('fund').hidden = true;
+  el('publish').hidden = false;
+  el('publish').focus();
+};
 el('publish').onclick = () => {
-  policy = session.publish(el('prefer').checked, el('event').value);
+  policy = session.publish('organizer');
   put('policy', 'Locked · ' + (policy.event ? applications.events[policy.event] : 'Participation preference off'));
   el('prefer').disabled = el('event').disabled = el('publish').disabled = true;
   el('setup').hidden = true;
@@ -52,11 +60,12 @@ function card(row, index) {
 
 el('review').onclick = () => {
   const plan = Number(document.querySelector('input[name=plan]:checked').value);
-  const rows = session.review(plan, el('available').checked);
+  const rows = session.review('organizer', plan, el('available').checked);
   const [first, second] = rows.filter(row => row.canWork);
   put('summary', 'Recommended · Student ' + first.id + ' · ' + policy.pay + ' test units');
   put('waitlist', 'Next on waitlist · Student ' + second.id);
-  put('confirm', 'Confirm Student ' + first.id);
+  put('confirm', 'Organizer · Confirm Student ' + first.id);
+  el('confirm').value = first.id;
   put('verification', !policy.event ? 'The ranking ignores all event records.' :
     'The organizer counts a completed check-in and verified remote participation equally. Each student can receive one signal.');
   el('cards').replaceChildren(...rows.map(card));
@@ -65,7 +74,7 @@ el('review').onclick = () => {
   el('outcome').focus();
 };
 el('confirm').onclick = () => {
-  const choice = session.confirm();
+  const choice = session.confirm('organizer', el('confirm').value);
   put('outcome', 'Selection confirmed');
   put('summary', 'Selected · Student ' + choice.selected + ' · ' + choice.pay + ' test units');
   put('receipt', 'Recorded in this tab only. No offer, message or payment sent.');

@@ -32,17 +32,18 @@
         <label class="toggle"><input id="prefer" type="checkbox" autocomplete="off"> Prioritize students who attended a related event</label>
         <label id="events" hidden>Related event<select id="event" disabled></select></label>
         <p>Organizer-verified check-in or equivalent remote participation counts once. RSVP, self-report and unfinished check-in give no priority. Attendance is optional.</p>
-        <button id="publish">Publish and lock preferences</button>
-        <p>Publishing applies only to this demo. Restart to try another policy.</p>
+        <button id="fund">Sponsor · Fund 80 test units</button>
+        <button id="publish" hidden>Organizer · Publish and lock</button>
+        <p>The organizer verifies, ranks and confirms. The sponsor sees the result and has no vote.</p>
       </section>
       <section id="apply" hidden aria-labelledby="student">
         <p class="role">Student B · Beginner example</p><h2 id="student" tabindex="-1">Apply for the project</h2>
         <fieldset><legend>Choose a short plan</legend><div id="plans"></div></fieldset>
         <label class="toggle"><input type="checkbox" id="available" checked autocomplete="off"> I can deliver by Friday</label>
-        <button id="review">Add application and review all</button>
+        <button id="review">Organizer · Verify and review applications</button>
       </section>
       <section id="decision" hidden aria-labelledby="outcome">
-        <p class="role">Sponsor</p><h2 id="outcome" tabindex="-1">Review the ranking</h2>
+        <p class="role">Organizer</p><h2 id="outcome" tabindex="-1">Review the ranking</h2>
         <p id="summary"></p><p id="waitlist"></p>
         <button id="confirm">Confirm selection</button>
         <p id="receipt" role="status">No selection yet. Check the reasons below before confirming.</p>
@@ -54,7 +55,7 @@
     <p id="verification"></p>
     <div id="cards"></div>
   </section>
-  <footer>Local simulation only. No real applications, offers, messages or payments. Restarting clears this run.</footer>
+  <footer>Roles are simulated in one tab without authentication. No real applications, offers, messages or payments. Restarting clears this run.</footer>
 </main>
 </body>
 </html>

@@ -38,25 +38,31 @@ const applications = (() => {
   }
 
   function session() {
-    let policy, ranking, confirmed = false;
+    let draft, policy, ranking, confirmed = false;
     return Object.freeze({
-      publish(prefer = false, event = null) {
-        if (policy) throw new Error('Selection preferences are locked.');
+      fund(role, prefer = false, event = null) {
+        if (role !== 'sponsor' || draft) throw new Error('Only the sponsor can fund once.');
         if (typeof prefer !== 'boolean' || (prefer && (typeof event !== 'string' || !Object.hasOwn(events, event))))
           throw new Error('Choose a related event.');
-        policy = Object.freeze({ event: prefer ? event : null, pay });
+        draft = Object.freeze({ event: prefer ? event : null, pay, mode: 'organizer' });
+        return draft;
+      },
+      publish(role) {
+        if (role !== 'organizer' || !draft || policy) throw new Error('Organizer must publish once after funding.');
+        policy = draft;
         return policy;
       },
-      review(plan, available) {
+      review(role, plan, available) {
+        if (role !== 'organizer') throw new Error('Only the organizer can review.');
         if (!policy || ranking) throw new Error('Publish once before reviewing applications.');
         if (![0, 1].includes(plan) || typeof available !== 'boolean') throw new Error('Choose a plan and availability.');
         ranking = rank(policy.event, plan, available);
         return ranking;
       },
-      confirm() {
+      confirm(role, id) {
         if (!ranking || confirmed) throw new Error('Review first and confirm only once.');
         const [selected, waiting] = ranking.filter(row => row.canWork);
-        if (!selected) throw new Error('No available students.');
+        if (role !== 'organizer' || selected?.id !== id) throw new Error('Organizer must confirm the ranked nominee.');
         confirmed = true;
         return { selected: selected.id, waitlist: waiting?.id, pay };
       },
