@@ -270,7 +270,7 @@ for (const shared of [true, false]) {
       await click(/Approve Student B/);
     } else await click(/Organizer · Confirm Student A/);
     assert.match(await text('summary'), new RegExp(who));
-    assert.match(await text('paymentStatus'), /Verify enrollment/);
+    assert.match(await text('paymentStatus'), new RegExp('Verify enrollment to pay ' + fare));
     assert.equal(await button(/Confirm payment/).count(), 0);
     await click(/Program operator · Verify enrollment/);
     assert.equal(await text('clock'), 'Day 1, 09:00 · ' + who);
@@ -293,6 +293,7 @@ for (const shared of [true, false]) {
     await ledger(0, 80, fare, remainder, 0, 0);
     const confirm = button(/Confirm payment/);
     assert.match(await text('paymentStatus'), /awaiting confirmation/);
+    assert.equal((await text('paymentStatus')).includes('Withdrawal recorded'), shared);
     assert(await confirm.isDisabled());
     const fill = () => confirm.evaluate(b => getComputedStyle(b).backgroundColor);
     const disabledFill = await fill();
@@ -327,4 +328,46 @@ test('a second touch on the same spot cannot act for the next role', async t => 
   await doubleTap(/Approve work/);
   assert.equal(await p.textContent('#reserved'), '80');
   assert(!await p.getByRole('checkbox').isChecked());
+});
+
+test('a quick pointer action at a different location still works', async t => {
+  const p = await openDemo(t, 'applications');
+  const result = await p.evaluate(() => {
+    const mode = document.querySelector('#mode');
+    mode.value = 'shared';
+    mode.dispatchEvent(new Event('change'));
+    const fund = document.querySelector('#fund');
+    const publish = document.querySelector('#publish');
+    fund.scrollIntoView({ block: 'center' });
+    const first = fund.getBoundingClientRect();
+    fund.dispatchEvent(new MouseEvent('click', {
+      bubbles: true, detail: 1, clientX: first.left + 20, clientY: first.top + 20,
+    }));
+    const next = publish.getBoundingClientRect();
+    const target = document.elementFromPoint(next.right - 20, next.top + 20);
+    target.dispatchEvent(new MouseEvent('click', {
+      bubbles: true, detail: 1, clientX: next.right - 20, clientY: next.top + 20,
+    }));
+    return document.querySelector('#policy').textContent;
+  });
+  assert.match(result, /Locked · Shared decision/);
+});
+
+test('three taps in one burst leave the payment check empty', async t => {
+  const p = await openDemo(t, '', true);
+  await p.setViewportSize({ width: 375, height: 812 });
+  for (const name of [/Commit 100/, /Verify enrollment/, /Deliver form/])
+    await p.getByRole('button', { name }).press('Enter');
+  const button = p.getByRole('button', { name: /Approve work/ });
+  await button.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await button.boundingBox();
+  await p.clock.install();
+  await p.clock.pauseAt(new Date(Date.now() + 1000));
+  for (let i = 0; i < 3; i++) {
+    await p.touchscreen.tap(x + width / 2, y + height / 2);
+    await p.clock.fastForward(300);
+  }
+  assert.equal(await p.textContent('#reserved'), '80');
+  assert(!await p.getByRole('checkbox').isChecked());
+  assert(await p.getByRole('button', { name: /Confirm payment/ }).isDisabled());
 });

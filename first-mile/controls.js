@@ -7,20 +7,24 @@ const labels = {
   withdraw: 'Withdraw as learner',
 };
 
-// A rendered step can put a different role's control under the same pointer.
-// Briefly shield the new controls from repeated taps. Keyboard activation stays immediate.
-const panel = document.querySelector('.step');
-panel.addEventListener('click', click => {
-  if (!click.detail) return;
-  if (panel.classList.contains('changing-step')) {
-    click.preventDefault();
-    click.stopImmediatePropagation();
-    return;
+// A new action can appear under the pointer during a role change.
+// Absorb only nearby repeats, extending the interval for each tap in a burst.
+// The non-focusable target leaves other controls and keyboard input available.
+document.addEventListener('click', click => {
+  if (!click.detail || !click.target.closest('.step button')) return;
+  const spot = document.createElement('span');
+  spot.className = 'repeat-spot';
+  spot.setAttribute('aria-hidden', 'true');
+  spot.style.left = click.clientX + 'px';
+  spot.style.top = click.clientY + 'px';
+  let expiry;
+  function extend() {
+    clearTimeout(expiry);
+    expiry = setTimeout(() => spot.remove(), 500);
   }
-  if (click.target.closest('button')) {
-    panel.classList.add('changing-step');
-    setTimeout(() => panel.classList.remove('changing-step'), 500);
-  }
+  spot.addEventListener('click', extend);
+  document.body.append(spot);
+  extend();
 }, true);
 
 function renderGrantActions(choices, requests, handle, showRoles = false) {
