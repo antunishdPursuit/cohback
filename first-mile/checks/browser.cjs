@@ -353,7 +353,7 @@ test('a quick pointer action at a different location still works', async t => {
   assert.match(result, /Locked · Shared decision/);
 });
 
-test('three taps in one burst leave the payment check empty', async t => {
+test('three offset taps in one burst leave the payment check empty', async t => {
   const p = await openDemo(t, '', true);
   await p.setViewportSize({ width: 375, height: 812 });
   for (const name of [/Commit 100/, /Verify enrollment/, /Deliver form/])
@@ -363,8 +363,8 @@ test('three taps in one burst leave the payment check empty', async t => {
   const { x, y, width, height } = await button.boundingBox();
   await p.clock.install();
   await p.clock.pauseAt(new Date(Date.now() + 1000));
-  for (let i = 0; i < 3; i++) {
-    await p.touchscreen.tap(x + width / 2, y + height / 2);
+  for (const offset of [0, 14, -16]) {
+    await p.touchscreen.tap(x + width / 2, y + height / 2 + offset);
     await p.clock.fastForward(300);
   }
   assert.equal(await p.textContent('#reserved'), '80');

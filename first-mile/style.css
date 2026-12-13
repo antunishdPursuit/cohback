@@ -55,5 +55,5 @@ footer { padding: var(--l) 0; font-size: .9rem }
 #choices label { display: block; cursor: pointer; padding: .75rem 0 }
 #choices input { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); vertical-align: middle }
 #choices button:disabled { color: var(--line); border-style: dashed; cursor: default; text-decoration: none }
-.repeat-spot { position: fixed; width: 24px; height: 24px; transform: translate(-50%, -50%); z-index: 1 }
+.repeat-spot { position: fixed; width: 64px; height: 64px; transform: translate(-50%, -50%); z-index: 1 }
 #choices button:enabled:first-of-type { background: var(--accent); color: var(--ink) }
