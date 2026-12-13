@@ -38,6 +38,8 @@ validator project_payment(
     let expected = assets.from_asset(policy, "TEST", 80)
     and {
       mentor != reviewer,
+      learner != mentor,
+      learner != reviewer,
       !interval.is_empty(range),
       approved,
       input.output_reference == own_ref,
@@ -72,6 +74,18 @@ fn release(
   recipient: ByteArray,
   amount: Int,
 ) -> Bool {
+  release_with_roles(jo, mina, signer, from, through, recipient, amount)
+}
+
+fn release_with_roles(
+  mentor: ByteArray,
+  reviewer: ByteArray,
+  signer: ByteArray,
+  from: Int,
+  through: Int,
+  recipient: ByteArray,
+  amount: Int,
+) -> Bool {
   let ref = OutputReference {
     transaction_id: #"0000000000000000000000000000000000000000000000000000000000000000",
     output_index: 0,
@@ -100,8 +114,8 @@ fn release(
   }
   project_payment.spend(
     learner_id,
-    jo,
-    mina,
+    mentor,
+    reviewer,
     test_policy,
     due,
     None,
@@ -137,4 +151,32 @@ test reject_wrong_recipient() {
 
 test reject_wrong_quantity() {
   !release(jo, due - 1000, due - 1, learner_id, 79)
+}
+
+test reject_learner_as_mentor() {
+  !release_with_roles(
+    learner_id,
+    mina,
+    learner_id,
+    due - 1000,
+    due - 1,
+    learner_id,
+    80,
+  )
+}
+
+test reject_learner_as_backup() {
+  !release_with_roles(
+    jo,
+    learner_id,
+    learner_id,
+    due,
+    due + 1000,
+    learner_id,
+    80,
+  )
+}
+
+test reject_identical_reviewers() {
+  !release_with_roles(jo, jo, jo, due, due + 1000, learner_id, 80)
 }

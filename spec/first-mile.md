@@ -26,6 +26,7 @@ offline fixtures use no location lookup, map or pricing service.
 Start with one already reserved output holding 80 TEST and a base currency
 deposit. A project payout spends that output once. Script parameters bind the
 test policy, learner, mentor, program reviewer and review deadline in milliseconds.
+The learner, mentor and program reviewer must have three distinct verification key hashes.
 A release requires the mentor for a validity interval wholly before the deadline.
 At or after the deadline only the program reviewer may authorize the release.
 An interval crossing the boundary is ambiguous and fails. The reviewer's signature
