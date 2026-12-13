@@ -23,12 +23,6 @@ const project = {
   pending: 'Pending review', approved: 'Approved · awaiting confirmation',
   confirmed: 'Confirmed', settled: 'Confirmed', unused: 'Unallocated', refunded: 'Refunded',
 };
-const labels = {
-  fund: 'Commit 100 test units',
-  submit: 'Deliver form and test', wait: 'Simulate a missed deadline',
-  approve: 'Approve and release 80', confirm: 'Confirm payment of 80',
-  withdraw: 'Withdraw as learner',
-};
 const steps = {
   start: ['Fund the grant', 'Funding locks the workshop location.'],
   committed: ['Cover the first expense', 'Verify enrollment now. No completed project is required.'],
@@ -69,30 +63,10 @@ function render(focus = false) {
   put('hint', summary + hint);
 
   const choices = byId('choices');
-  choices.replaceChildren();
-  for (const action of next) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    const event = firstMile.request(state, action);
-    button.textContent = labels[action] ?? (action === 'enroll'
-      ? 'Verify enrollment and pay ' + event.amount : 'Refund unused ' + event.amount);
-    if (action === 'confirm') {
-      const label = document.createElement('label');
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.autocomplete = 'off';
-      label.append(check, ' I checked the payment of ' + event.amount + ' to ' + event.to + '.');
-      button.disabled = true;
-      check.onchange = () => { button.disabled = !check.checked; };
-      choices.append(label);
-    }
-    button.addEventListener('click', click => {
-      if (click.detail > 1 || button.disabled || !button.isConnected) return;
-      state = firstMile.apply(state, event);
-      render(true);
-    });
-    choices.append(button);
-  }
+  renderGrantActions(choices, next.map(action => firstMile.request(state, action)), event => {
+    state = firstMile.apply(state, event);
+    render(true);
+  });
 
   byId('empty').hidden = log.length > 0;
   byId('log').replaceChildren(...log.slice().reverse().map(entry => {
