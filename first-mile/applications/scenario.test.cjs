@@ -57,3 +57,20 @@ for (const shared of [true, false]) {
     assert.deepEqual(s.snapshot().requests, []);
   });
 }
+
+for (const band of ['center', 'outer']) {
+  test(band + ' trip survives early withdrawal and the remaining funds return once', () => {
+    const s = create();
+    const fare = band === 'outer' ? 6 : 5;
+    s.fund('sponsor', false, null, 'organizer', band);
+    s.publish('organizer');
+    s.review('organizer', 0, true);
+    s.confirm('organizer', 'A');
+    const enroll = request(s, 'enroll');
+    assert.equal(s.act(enroll).balances.paid, fare);
+    assert.equal(s.act(request(s, 'withdraw')).balances.refundable, 100 - fare);
+    const refund = request(s, 'refund');
+    assert.equal(s.act(refund).balances.refunded, 100 - fare);
+    for (const stale of [enroll, refund]) assert.throws(() => s.act(stale), /unavailable/);
+  });
+}
