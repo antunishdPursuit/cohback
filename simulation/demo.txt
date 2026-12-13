@@ -1,0 +1,6 @@
+schedule manager ari 100 1000 2000
+at 999
+at 1500
+claim ari 20 first
+at 2000
+claim ari 80 final
