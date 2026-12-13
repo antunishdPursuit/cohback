@@ -26,9 +26,16 @@ build: build-on-chain
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
 # each component's tests in role order. A fullstack `protocol` component is the
 # blueprint producer, so it builds and tests first.
-test: build-on-chain test-on-chain
+test-local: build-on-chain test-on-chain
     @node --test simulation/cli.test.mjs first-mile/grant.test.cjs first-mile/planner/fares.test.cjs first-mile/applications/*.test.cjs
-    @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
+    @python3 -B devnet/test_receipt.py
+
+test: test-local
+    @python3 -B devnet/run.py --machine "${MACHINE:?Set MACHINE to the local Podman connection}" --scratch "${SCRATCH:?Set SCRATCH outside Git}" --archive "${ARCHIVE:?Set ARCHIVE to the Linux ARM64 release tarball}"
+
+# Open the self-contained application in a local browser.
+frontend:
+    @python3 -B -c 'from pathlib import Path; import webbrowser, sys; sys.exit(0 if webbrowser.open(Path("first-mile/applications/index.html").resolve(strict=True).as_uri()) else "Browser did not open")'
 
 clean:
     just -f on-chain/Justfile clean
