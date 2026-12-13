@@ -6,20 +6,28 @@ From the checkout on this Mac, open the offline demo in one command.
 open first-mile/index.html
 ```
 
-The sponsor commits 100 fictional units. The operator verifies enrollment and
-pays a 5-unit workshop fare before travel in Ho Chi Minh City, Vietnam. Deliver the signup form and test to
-reserve 80. Jo can approve before day 3 at 17:00. Choose **Simulate a missed
-deadline** to hand review to Mina at that instant. Approval releases the payment.
-Confirmation records the payout. **Restart demo** clears the session.
+Choose one workshop before committing 100 test units. Funding locks the location.
+The operator pays the fare at enrollment before travel. These are fictional
+examples. Citizenship has no effect. No real prices or exchange rates are used.
 
-Try **Withdraw as learner** before delivery. The learner keeps the fare.
-The sponsor can then reclaim 95. Otherwise 15 unused units stay on hold until
-the 80-unit payment is confirmed. Only those 15 become refundable. After
-delivery, withdrawal preserves all earned pay through review.
+| Workshop | Fare | Project | Unused | Refund if leaving before delivery |
+|---|---:|---:|---:|---:|
+| Buenos Aires, Argentina | 5 | 80 | 15 | 95 |
+| Montevideo, Uruguay | 6 | 80 | 14 | 94 |
+| Lisbon, Portugal | 5 | 80 | 15 | 95 |
+| Madrid, Spain | 6 | 80 | 14 | 94 |
+
+Deliver a working signup form and one passing test to reserve 80. Jo can
+approve before day 3 at 17:00. Choose **Simulate a missed deadline** for
+Mina to take over then. After confirmation, the sponsor can reclaim only
+the unused 15 or 14. **Restart demo** clears the session.
+
+**Withdraw as learner** before delivery to free the project allocation too.
+The learner always keeps the fare. Withdrawal after delivery preserves earned pay.
 The shared view is local to one tab. It uses scripted roles and a fixed clock.
 No identity checks, learner records, wallets or real transfers are involved.
 
-Run `node --test first-mile/grant.test.cjs` for the seven workflow tests.
+Run `node --test first-mile/grant.test.cjs` for the 12 workflow tests.
 They check both reviews, the exact deadline, withdrawal before and after
 delivery, fixed amounts and recipients, one release per payment and conservation
 at every step. Wrong roles, premature confirmations, repeat payouts and refunds
@@ -34,7 +42,7 @@ a time range across the cutoff, a different payee or a changed amount.
 Reviewers attest completion. The script cannot inspect the work or authenticate
 browser actions. The browser does not call the validator.
 
-Run `../run test` from this Mac checkout for all 28 checks, including the
+Run `../run test` from this Mac checkout for all 33 checks, including the
 original 14 vesting checks. For a fresh offline rebuild of the local commit,
 run `../verify-offline`. Both use the private project tools outside Git.
 

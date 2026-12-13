@@ -94,5 +94,43 @@ test('every reachable transition conserves funding and rejects the wrong role', 
       walk(next);
     }
   }
-  walk(m.initial());
+  for (const site of Object.keys(m.workshops)) walk(m.initial(site));
 });
+
+test('only the four configured workshop locations are available', () => {
+  assert.deepEqual(Object.keys(m.workshops), ['buenosAires', 'montevideo', 'lisbon', 'madrid']);
+  assert.throws(() => m.initial('unknown'), /Unsupported/);
+});
+
+for (const [site, fare, unused] of [
+  ['buenosAires', 5, 15], ['montevideo', 6, 14], ['lisbon', 5, 15], ['madrid', 6, 14],
+]) {
+  test(site + ' locks its fare, protects earned pay and refunds only the remainder', () => {
+    const funded = take(m.initial(site), 'fund');
+    assert(Object.isFrozen(funded));
+    assert.equal(m.balances(funded).committed, 80 + fare);
+    assert.equal(m.balances(funded).unused, unused);
+    assert.throws(() => take(funded, 'enroll', { site: 'other' }), /location/);
+    assert.throws(() => take(funded, 'enroll', { amount: 11 - fare }), /fixed/);
+    const paid = take(funded, 'enroll');
+    assert.equal(m.balances(paid).paid, fare);
+    assert.throws(() => take(paid, 'enroll'), /unavailable/);
+    const left = take(take(paid, 'withdraw'), 'refund');
+    assert.equal(m.balances(left).refunded, unused + 80);
+    assert.equal(m.balances(left).paid, fare);
+    const pending = take(paid, 'submit');
+    for (const review of [pending, take(pending, 'wait')]) {
+      const reserved = take(review, 'withdraw');
+      assert.equal(m.balances(reserved).reserved, 80);
+      assert.equal(m.balances(reserved).unused, unused);
+      assert.throws(() => take(reserved, 'refund'), /unavailable/);
+      const confirmed = take(take(reserved, 'approve'), 'confirm');
+      assert.equal(m.balances(confirmed).refundable, unused);
+      assert.throws(() => take(confirmed, 'refund', { amount: unused + 80 }), /fixed/);
+      const closed = take(confirmed, 'refund');
+      assert.equal(m.balances(closed).paid, 80 + fare);
+      assert.equal(m.balances(closed).refunded, unused);
+      assert.throws(() => take(closed, 'refund'), /unavailable/);
+    }
+  });
+}

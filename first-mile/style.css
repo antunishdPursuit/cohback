@@ -32,6 +32,9 @@ dd { font-weight: 700 }
 .step p { color: var(--paper) }
 .step h2 { font-size: 1.7rem; line-height: 1.2 }
 #role { color: var(--accent); margin: 0 0 var(--s); font-weight: 650 }
+#location { margin-top: var(--m); font-weight: 650 }
+#site { display: block; width: 100%; margin-top: var(--s); padding: .75rem var(--s); border: 1px solid var(--line); border-radius: var(--s); background: var(--sheet); color: var(--ink); font: inherit }
+#illustration { font-size: .9rem; font-weight: 400 }
 #choices:not(:empty) { display: grid; gap: var(--s); margin-top: var(--l) }
 button { border: 1px solid currentColor; border-radius: var(--s); padding: .75rem var(--m); font: inherit; font-weight: 650; color: inherit; background: transparent; cursor: pointer }
 #choices button:first-child { background: var(--accent); color: var(--ink); border-color: var(--accent) }

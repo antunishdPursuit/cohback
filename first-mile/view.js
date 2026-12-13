@@ -3,6 +3,21 @@
 const byId = id => document.getElementById(id);
 const put = (id, value) => { byId(id).textContent = value; };
 let state = firstMile.initial();
+const site = byId('site');
+const regions = new Map();
+for (const [id, workshop] of Object.entries(firstMile.workshops)) {
+  if (!regions.has(workshop.region)) {
+    const group = document.createElement('optgroup');
+    group.label = workshop.region;
+    regions.set(workshop.region, group);
+    site.append(group);
+  }
+  regions.get(workshop.region).append(new Option(workshop.label, id));
+}
+site.addEventListener('change', () => {
+  if (state.phase === 'start') state = firstMile.initial(site.value);
+  render();
+});
 const project = {
   start: 'Awaiting funding', committed: 'Committed', enrolled: 'Committed',
   pending: 'Pending review', approved: 'Approved · awaiting confirmation',
@@ -15,7 +30,7 @@ const labels = {
   withdraw: 'Withdraw as learner',
 };
 const steps = {
-  start: ['Fund the grant', 'Set aside 5 for travel and 80 for the project. Hold 15 unused until close.'],
+  start: ['Fund the grant', 'Funding locks the workshop location.'],
   committed: ['Cover the first expense', 'Verify enrollment now. No completed project is required.'],
   enrolled: ['Access paid', 'Deliver the agreed work, or leave before delivery to see what can be returned.'],
   pending: ['Review the deliverable', 'The form works and its test passes. Approve now or let the review deadline pass.'],
@@ -33,7 +48,12 @@ function render(focus = false) {
   const next = firstMile.actions(state);
   const late = phase === 'pending' && hour >= firstMile.deadline;
   const [title, hint] = steps[late ? 'late' : phase];
-  put('fare', firstMile.fare);
+  const { label, fare } = firstMile.workshops[state.site];
+  site.value = state.site;
+  site.disabled = phase !== 'start';
+  byId('location').hidden = site.disabled;
+  put('fare', fare);
+  put('place', label + ' · Illustrative test fare');
   put('clock', firstMile.time(hour));
   put('person', 'Learner A · ' + (withdrawn ? 'Withdrawn' : funds.paid ? 'Enrolled' : 'Awaiting enrollment'));
   put('access', funds.paid ? 'Paid · kept by learner' : project[phase]);
@@ -43,7 +63,10 @@ function render(focus = false) {
   for (const [key, value] of Object.entries(funds)) put(key, value);
   put('role', next.length ? firstMile.request(state, next[0]).actor : 'Complete');
   put('step-title', title);
-  put('hint', withdrawn && funds.reserved ? 'Withdrawal leaves the earned 80 reserved. ' + hint : hint);
+  const summary = phase === 'start'
+    ? `Of 100 units, ${fare} cover travel and 80 cover the project. ${100 - fare - 80} stay unused until close. `
+    : withdrawn && funds.reserved ? 'Withdrawal leaves the earned 80 reserved. ' : '';
+  put('hint', summary + hint);
 
   const choices = byId('choices');
   choices.replaceChildren();

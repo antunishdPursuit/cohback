@@ -26,7 +26,7 @@
   <p id="person">Learner A · Fictional participant</p>
   <article><div class="row"><h3>Workshop fare</h3><strong class="amount" id="fare"></strong></div>
   <span class="status" id="access"></span>
-  <p id="place">Ho Chi Minh City, Vietnam · Illustrative test units only.</p>
+  <p id="place"></p>
   <p>The operator pays at enrollment, before the first travel expense on day 1 at 10:00. The learner keeps this payment even if they leave.</p></article>
   <article><div class="row"><h3>Project payment</h3><strong class="amount">80</strong></div>
   <span class="status" id="project"></span>
@@ -48,6 +48,11 @@
   <section class="step" aria-labelledby="step-title">
     <div id="feedback" role="status" aria-atomic="true">
       <p id="role"></p><h2 id="step-title" tabindex="-1"></h2><p id="hint"></p>
+    </div>
+    <div id="location">
+      <label for="site">Workshop location</label>
+      <select id="site" aria-describedby="illustration"></select>
+      <p id="illustration">Illustrative test units only. No real fares or exchange rates. The workshop location sets the fare. Citizenship has no effect.</p>
     </div>
     <div id="choices"></div>
   </section>

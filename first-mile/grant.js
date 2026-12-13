@@ -10,14 +10,23 @@ const firstMile = (() => {
   const sponsor = 'Sponsor';
   const roles = { fund: sponsor, enroll: program, submit: recipient, wait: 'Clock',
     confirm: 'Simulation', withdraw: recipient, refund: sponsor };
-  const fare = 5;
-  const initial = () => ({ hour: 8, phase: 'start', withdrawn: false, approvedBy: null, log: [] });
+  const workshops = Object.freeze({
+    buenosAires: Object.freeze({ region: 'South America', label: 'Buenos Aires, Argentina', fare: 5 }),
+    montevideo: Object.freeze({ region: 'South America', label: 'Montevideo, Uruguay', fare: 6 }),
+    lisbon: Object.freeze({ region: 'Iberia', label: 'Lisbon, Portugal', fare: 5 }),
+    madrid: Object.freeze({ region: 'Iberia', label: 'Madrid, Spain', fare: 6 }),
+  });
+  function initial(site = 'buenosAires') {
+    if (typeof site !== 'string' || !Object.hasOwn(workshops, site)) throw new Error('Unsupported workshop location.');
+    return Object.freeze({ site, hour: 8, phase: 'start', withdrawn: false, approvedBy: null, log: [] });
+  }
   const time = hour => 'Day ' + (1 + Math.floor(hour / 24)) + ', ' +
     String(hour % 24).padStart(2, '0') + ':00';
   const assigned = s => s.hour < deadline ? mentor : reviewer;
 
   function balances(s) {
     const { phase } = s;
+    const { fare } = workshops[s.site];
     const funded = phase !== 'start';
     const projectPaid = ['confirmed', 'settled'].includes(phase);
     const paid = !funded || phase === 'committed' ? 0 : fare + (projectPaid ? 80 : 0);
@@ -46,7 +55,8 @@ const firstMile = (() => {
 
   function request(s, action) {
     const actor = action === 'approve' ? assigned(s) : roles[action];
-    const prices = { enroll: fare, confirm: 80, refund: balances(s).refundable };
+    if (action === 'fund') return { action, actor, site: s.site };
+    const prices = { enroll: workshops[s.site].fare, confirm: 80, refund: balances(s).refundable };
     if (!Object.hasOwn(prices, action)) return { action, actor };
     return { action, actor, to: action === 'refund' ? sponsor : recipient, amount: prices[action] };
   }
@@ -55,16 +65,18 @@ const firstMile = (() => {
     const { action } = event;
     if (!actions(s).includes(action)) throw new Error('Action unavailable in this phase.');
     const expected = request(s, action);
+    if (event.site !== expected.site) throw new Error('Workshop location is fixed.');
     if (event.actor !== expected.actor) throw new Error('Wrong role for this time.');
     if (event.to !== expected.to || event.amount !== expected.amount)
       throw new Error('The recipient and amount are fixed.');
 
+    const { fare, label } = workshops[s.site];
     const next = { ...s };
     let note;
     switch (action) {
       case 'fund':
         next.phase = 'committed';
-        note = `Committed ${fare} for travel and 80 for the project. Held ${balances(next).unused} unused.`;
+        note = `Committed ${fare} for travel to ${label} and 80 for the project. Held ${balances(next).unused} unused.`;
         break;
       case 'enroll':
         next.hour = 9;
@@ -105,10 +117,10 @@ const firstMile = (() => {
     if (b.total !== b.paid + b.committed + b.reserved + b.unused + b.refundable + b.refunded)
       throw new Error('Unbalanced grant.');
     next.log = [...s.log, { hour: next.hour, actor: event.actor, note }];
-    return next;
+    return Object.freeze(next);
   }
 
-  return { fare, initial, balances, actions, request, apply, assigned, time, deadline, mentor, reviewer };
+  return { workshops, initial, balances, actions, request, apply, assigned, time, deadline, mentor, reviewer };
 })();
 
 if (typeof module !== 'undefined') module.exports = firstMile;

@@ -9,6 +9,18 @@ The fixture assumes a complete deliverable. Delivery reserves the 80 even during
 a late review. Only confirmation counts it as paid. A reserved or paid amount
 is never eligible for a sponsor refund.
 
+## Location examples
+
+The [event listing](https://luma.com/nbz5nwo6) connects the hosts to the Buenos
+Aires community. [Robertino Martinez’s professional profile](https://pt.linkedin.com/in/robertino-martinez)
+lists Portugal. Uruguay and Spain are nearby examples. These links explain the
+sample regions only. No nationality, workshop registration or fare is inferred.
+
+For future real fares, record workshop city and date, transport mode, number of
+legs, local fare source, currency and effective date. Only convert currencies
+when a sponsor explicitly sets the currencies, exchange rate and caps. The
+offline fixtures use no location lookup, map or pricing service.
+
 ## Separate Aiken fixture
 
 Start with one already reserved output holding 80 TEST and a base currency
