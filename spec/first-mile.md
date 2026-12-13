@@ -9,18 +9,6 @@ The fixture assumes a complete deliverable. Delivery reserves the 80 even during
 a late review. Only confirmation counts it as paid. A reserved or paid amount
 is never eligible for a sponsor refund.
 
-## Location examples
-
-The [event listing](https://luma.com/nbz5nwo6) connects the hosts to the Buenos
-Aires community. [Robertino Martinez’s professional profile](https://pt.linkedin.com/in/robertino-martinez)
-lists Portugal. Uruguay and Spain are nearby examples. These links explain the
-sample regions only. No nationality, workshop registration or fare is inferred.
-
-For future real fares, record workshop city and date, transport mode, number of
-legs, local fare source, currency and effective date. Only convert currencies
-when a sponsor explicitly sets the currencies, exchange rate and caps. The
-offline fixtures use no location lookup, map or pricing service.
-
 ## Separate Aiken fixture
 
 Start with one already reserved output holding 80 TEST and a base currency
@@ -35,8 +23,9 @@ attests acceptance of the work. The script has no way to inspect the work itself
 One input and one output simplify the fixture. The output must pay the fixed learner
 all 80 TEST under the same policy. Only the fee can reduce the base currency.
 No mint, refund or continuation is permitted here. Replay prevention for a spent
-output requires a ledger. Local tests only check transaction shapes and roles.
+output requires a ledger. The isolated devnet test funds a script output,
+checks the backup payout and rejects reuse of the spent input.
 
-This fixture does not implement funding, access payment, withdrawal, refunds,
-disputes, wallet signing, fee estimation or ledger submission. It is independent
-of both the browser state and the earlier time-vesting example.
+The browser simulates enrollment, delivery, confirmation and refunds.
+The script checks a reserved payment independently of the browser and
+the ContractsLibrary time-vesting example.
