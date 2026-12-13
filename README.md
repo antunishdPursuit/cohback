@@ -117,7 +117,7 @@ Run `../run test` from this Mac checkout for all 52 checks, including the
 original 14 vesting checks. For a fresh offline rebuild of the local commit,
 run `../verify-offline`. Both use the private project tools outside Git.
 
-Five additional browser checks run with `node --test first-mile/checks/browser.cjs`
+Six additional browser checks run with `node --test first-mile/checks/browser.cjs`
 when Playwright 1.62.1 is available to Node and Chrome is installed on this Mac.
 They use a temporary, offline browser profile.
 

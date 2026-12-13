@@ -49,7 +49,7 @@ function configurePilot(id) {
   const supported = lisbon || id === 'buenosAires';
   el('cardLabel').hidden = id !== 'buenosAires';
   el('card').value = '';
-  el('bandLabel').hidden = el('coverage').hidden = !supported;
+  el('bandLabel').hidden = el('network-source').hidden = !supported;
   el('band').replaceChildren(new Option('Choose a known fare band', ''));
   if (!supported) {
     put('scope', 'Only Lisbon and Buenos Aires have direct bands. Select Published local fares for this city.');
@@ -62,8 +62,8 @@ function configurePilot(id) {
   for (let i = 1; i <= (lisbon ? 8 : 3); i++)
     el('band').add(new Option(lisbon ? 'CP zones: ' + i : 'Rail section ' + i, String(i)));
   el('band').add(new Option('Transfer or missing fare', 'transfer'));
-  put('coverage', lisbon ? 'TML network coverage' : 'BA Data suspension notice');
-  el('coverage').href = lisbon ? 'https://go.tmlmobilidade.pt/hub/docs/coverage'
+  put('network-source', lisbon ? 'TML network coverage' : 'BA Data suspension notice');
+  el('network-source').href = lisbon ? 'https://go.tmlmobilidade.pt/hub/docs/coverage'
     : 'https://data.buenosaires.gob.ar/es_AR/dataset/subte-gtfs';
 }
 

@@ -149,3 +149,17 @@ test('direct bands require known service and currency, never reuse unsupported e
     assert.equal(await p.textContent('#cost'), 'EUR 4.00');
   }
 });
+
+test('results retain their accessible name when source links change', async t => {
+  const p = await openDemo(t, 'planner');
+  const results = p.getByRole('region', { name: 'Round trips covered', exact: true });
+  for (const mode of ['test', 'local', 'pilot']) {
+    await p.selectOption('#mode', mode);
+    for (const city of ['lisbon', 'buenosAires', 'madrid']) {
+      await p.selectOption('#city', city);
+      assert.equal(await results.count(), 1, mode + ' ' + city);
+      const ids = await p.locator('[id]').evaluateAll(nodes => nodes.map(n => n.id));
+      assert.equal(new Set(ids).size, ids.length);
+    }
+  }
+});
